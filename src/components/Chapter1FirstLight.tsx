@@ -1,5 +1,5 @@
 import { ButterflyFlight } from './ButterflyFlight';
-import heroLivingRoom from '../assets/images/hero_living_room_selected.png';
+import heroLivingRoom from '../assets/images/ourway-hero-01.jpg';
 import React from 'react';
 import { motion } from 'motion/react';
 
@@ -42,7 +42,9 @@ export const Chapter1FirstLight: React.FC<Chapter1Props> = ({ onDiscoverClick })
 
         {/* Reference Butterfly & Subtle Ambient Motes */}
         <div className="absolute inset-0 pointer-events-none z-15 overflow-hidden">
-          <ButterflyFlight />
+          <ButterflyFlight path="east" startAt={0.12} />
+          <ButterflyFlight path="west" startAt={0.38} />
+          <ButterflyFlight path="northwest" startAt={0.64} />
 
           {/* Subdued Low-Brightness Morning Light Motes (Reduced Glow & Brightness) */}
           <motion.div
@@ -100,7 +102,7 @@ export const Chapter1FirstLight: React.FC<Chapter1Props> = ({ onDiscoverClick })
               transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="text-[#E0D9C9]/90 text-base md:text-lg font-light leading-relaxed tracking-wide max-w-lg mb-8"
             >
-              Personalized, thoughtfully designed homes, with a dedicated team that plans the community’s life for you, from festivals to fitness to family weekends.
+              Personalized, thoughtfully designed homes, with a dedicated team that helps bring the community to life.
             </motion.p>
 
             {/* Contextual Hero CTA: "See our work" */}

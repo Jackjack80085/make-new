@@ -109,16 +109,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           {/* Quick Filter Switchers */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-full bg-[#242D36]/5 border border-[#242D36]/10 text-xs font-accent tracking-wider uppercase">
             <button
-              onClick={() => setActiveFilter('all')}
-              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
-                activeFilter === 'all'
-                  ? 'bg-[#59212C] text-[#E0D9C9] font-semibold shadow-xs'
-                  : 'text-[#242D36]/65 hover:text-[#242D36]'
-              }`}
-            >
-              All (02)
-            </button>
-            <button
               onClick={() => setActiveFilter('coming-soon')}
               className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 activeFilter === 'coming-soon'
@@ -144,24 +134,14 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
         {/* Hero Title & Subtle Statement */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="flex items-center gap-2.5 text-xs font-accent tracking-[0.24em] uppercase text-[#59212C] font-semibold mb-3"
-            >
-              <span className="w-5 h-[1.5px] bg-[#59212C]" />
-              <span>THE ARCHITECTURAL PORTFOLIO</span>
-            </motion.div>
-
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-serif-display text-4xl sm:text-6xl lg:text-7xl font-normal leading-[1.06] text-[#242D36] tracking-tight"
+              className="font-serif-display text-[clamp(2.75rem,5.2vw,5rem)] font-normal leading-[0.98] text-[#242D36] tracking-[-0.045em]"
             >
-              Spaces crafted for <br />
-              <span className="italic font-light text-[#59212C]">quiet generations.</span>
+              <span className="block">What we built</span>
+              <span className="block italic font-light text-[#59212C]">and what we are building</span>
             </motion.h1>
           </div>
 
@@ -172,7 +152,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               transition={{ duration: 0.7, delay: 0.2 }}
               className="text-base sm:text-lg text-[#242D36]/75 font-light leading-relaxed"
             >
-              We build few homes slowly, with personal custody of every detail. Each residence begins with the quiet rhythms of the people who will live there.
+              No two pieces of land are the same, so no two Make projects are either. We keep the trees, sweat the small details, and build homes that feel lived in from day one, not like a showroom. One or two projects a year, full attention, right up until the last family moves in
             </motion.p>
           </div>
         </div>
@@ -245,7 +225,6 @@ const ProjectShowcaseBlock: React.FC<{
   onOpenEnquiry: () => void;
 }> = ({ project, index, onExploreProject, onOpenEnquiry }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -255,7 +234,7 @@ const ProjectShowcaseBlock: React.FC<{
   const photoScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.06, 1, 1.04]);
   const photoY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
 
-  const activePhoto = project.gallery[activeImageIdx] || project.gallery[0];
+  const activePhoto = project.gallery[0];
 
   return (
     <article
@@ -315,26 +294,9 @@ const ProjectShowcaseBlock: React.FC<{
             {/* Caption & Perspective Switcher Bar */}
             <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
               <div className="max-w-md">
-                <span className="text-[10px] font-accent uppercase tracking-[0.2em] text-[#E0D9C9]/75 block mb-1">
-                  VIEW {activeImageIdx + 1} OF {project.gallery.length}
-                </span>
                 <p className="font-serif-display text-base sm:text-lg text-white font-normal italic">
                   “{activePhoto.caption}”
                 </p>
-              </div>
-
-              {/* Thumbnail Selector Dots */}
-              <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 shrink-0 self-start sm:self-auto">
-                {project.gallery.map((_, dotIdx) => (
-                  <button
-                    key={dotIdx}
-                    onClick={() => setActiveImageIdx(dotIdx)}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      activeImageIdx === dotIdx ? 'bg-[#E0D9C9] w-6' : 'bg-white/40 hover:bg-white/70 w-2'
-                    }`}
-                    aria-label={`Switch to perspective ${dotIdx + 1}`}
-                  />
-                ))}
               </div>
             </div>
           </motion.div>

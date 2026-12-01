@@ -86,7 +86,7 @@ export const Navigation: React.FC<NavigationProps> = ({
           logoVariant: 'limestone' as const,
           underline: 'after:bg-[#E0D9C9]',
           activeIndicator: 'text-[#E0D9C9] font-semibold',
-          button: 'border-[#E0D9C9]/60 text-[#E0D9C9] hover:bg-[#E0D9C9] hover:text-[#242D36]',
+          button: 'bg-[#59212C] text-[#F2EBDD] border-[#E0D9C9]/30 shadow-[0_8px_24px_rgba(20,12,13,.28)] hover:bg-[#6E2936] hover:border-[#E0D9C9]/55',
           mobileMenuBg: 'bg-[#242D36] border-white/10 text-[#E0D9C9]',
           mobileButton: 'bg-[#59212C] text-[#E0D9C9]',
         };

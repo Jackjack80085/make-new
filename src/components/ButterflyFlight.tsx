@@ -1,8 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import artwork from '../assets/hero-butterfly.svg?raw';
 
+type FlightPath = 'east' | 'west' | 'northwest';
+
+interface ButterflyFlightProps {
+  path?: FlightPath;
+  startAt?: number;
+}
+
 /** One clock drives forward travel, banking, lift and wing hinges. */
-export function ButterflyFlight() {
+export function ButterflyFlight({ path = 'east', startAt = 0 }: ButterflyFlightProps) {
   const flightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -19,7 +26,7 @@ export function ButterflyFlight() {
     let previous = 0;
     let elapsed = 0;
     let wingPhase = 0;
-    let x = -75;
+    let distance = (width + 150) * startAt;
     let visible = true;
 
     const resize = new ResizeObserver(() => {
@@ -34,7 +41,12 @@ export function ButterflyFlight() {
       const dt = previous ? Math.min((now - previous) / 1000, .05) : 0;
       previous = now;
       if (preference.matches) {
-        flight.style.transform = `translate3d(${width * .65}px,${height * .27}px,0)`;
+        const restingPosition = path === 'east'
+          ? [width * .12, height * .28]
+          : path === 'west'
+            ? [width * .72, height * .53]
+            : [width * .44, height * .43];
+        flight.style.transform = `translate3d(${restingPosition[0]}px,${restingPosition[1]}px,0)`;
         flight.style.opacity = '.52';
         body.style.transform = 'rotate(0deg)';
         near.removeAttribute('transform');
@@ -44,14 +56,19 @@ export function ButterflyFlight() {
         const t = elapsed;
         // Always advances; gentle speed variation never arrests forward travel.
         const speed = (width < 640 ? 32 : 48) * (1 + .14 * Math.sin(t * .77) + .08 * Math.sin(t * 1.63));
-        x += speed * dt;
-        if (x > width + 75) x = -75;
-        const amplitude = Math.min(height * .055, 42);
-        const y = height * .27 + amplitude * Math.sin(t * .72)
+        const cycleWidth = width + 150;
+        distance = (distance + speed * dt) % cycleWidth;
+        const progress = distance / cycleWidth;
+        const movesLeft = path !== 'east';
+        const x = movesLeft ? width + 75 - distance : -75 + distance;
+        const amplitude = Math.min(height * (path === 'northwest' ? .035 : .045), 34);
+        const baseline = path === 'east' ? height * .27 : path === 'west' ? height * .53 : height * (.76 - .43 * progress);
+        const y = baseline + amplitude * Math.sin(t * (path === 'west' ? .61 : .72))
           + amplitude * .35 * Math.sin(t * 1.37 + .8);
-        const slope = amplitude * .72 * Math.cos(t * .72)
+        const bobSlope = amplitude * (path === 'west' ? .61 : .72) * Math.cos(t * (path === 'west' ? .61 : .72))
           + amplitude * .35 * 1.37 * Math.cos(t * 1.37 + .8);
-        const bank = Math.max(-14, Math.min(14, Math.atan2(slope, speed) * 180 / Math.PI * .35));
+        const slope = bobSlope + (path === 'northwest' ? -height * .43 / cycleWidth * speed : 0);
+        const bank = Math.max(-14, Math.min(14, Math.atan2(slope, movesLeft ? -speed : speed) * 180 / Math.PI * .35));
         // Flutter bursts soften into brief open-wing glides rather than a metronomic flap.
         const activity = .5 + .5 * Math.sin(t * 1.15 + .8);
         const flutter = .3 + .7 * activity * activity;
@@ -72,7 +89,7 @@ export function ButterflyFlight() {
   }, []);
 
   return (
-    <div ref={flightRef} className="hero-butterfly-flight" aria-hidden="true">
+    <div ref={flightRef} className={`hero-butterfly-flight${path === 'east' ? '' : ' hero-butterfly-reverse'}`} aria-hidden="true">
       <div className="hero-butterfly-bank">
         <div className="hero-butterfly-artwork" dangerouslySetInnerHTML={{ __html: artwork }} />
       </div>

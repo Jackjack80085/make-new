@@ -241,6 +241,7 @@
 .hero-butterfly-bank, .hero-butterfly-artwork { width: 100%; height: 100%; }
 .hero-butterfly-bank { transform-origin: 50% 80%; }
 .hero-butterfly-artwork { transform: scaleX(-1); }
+.hero-butterfly-reverse .hero-butterfly-artwork { transform: scaleX(1); }
 .hero-butterfly-artwork svg { display: block; width: 100%; height: 100%; overflow: visible; }
 @media (max-width: 639px) {
   .hero-butterfly-flight { width: 33.6px; height: 43.2px; }
