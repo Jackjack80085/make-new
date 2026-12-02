@@ -46,14 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenEnquiry, onExp
             >
               <MakeLogo variant="dark" size="md" />
             </button>
-            <span className="hidden h-12 w-px bg-[#242D36]/20 sm:block" aria-hidden="true" />
-            <p className="font-serif-display text-xl italic leading-tight text-[#59212C] sm:text-2xl">
-              Thoughtful living, carefully built.
-            </p>
           </div>
-          <p className="font-accent text-[10px] uppercase tracking-[0.2em] text-[#242D36]/55 sm:text-right">
-            Bangalore · Residential Practice
-          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-9 border-b border-[#242D36]/15 py-9 sm:grid-cols-3 sm:gap-10 sm:py-12 lg:gap-16 lg:py-14">

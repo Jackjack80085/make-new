@@ -1,15 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import {
-  ArrowLeft,
   ArrowRight,
-  MapPin,
-  Sparkles,
-  Sun,
-  Layers,
-  Compass,
-  ChevronRight,
-  ChevronLeft,
 } from 'lucide-react';
 import { MakeEmblem } from '../components/MakeLogo';
 import { BRAND_CONFIG, ProjectData } from '../config/brand';
@@ -37,57 +29,81 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   // Curated expressive projects portfolio
   const richProjects = [
     {
-      id: 'make-sampigehalli',
+      id: 'make-yard',
       number: '01',
+      name: 'Make Yard',
+      category: 'Warehouse',
+      tagline: 'Our first proper build. A warehouse is a great place to learn, because there’s nowhere to hide.',
+      status: 'Completed',
+      location: '',
+      orientation: '',
+      year: '',
+      heroImage: architecturalResidence,
+      gallery: [{ image: architecturalResidence, caption: 'A considered study in structure, light and material' }],
+      essence: 'Get the structure right, the budget right and the timeline right. We did, and it’s been busy ever since.',
+      metrics: [],
+    },
+    {
+      id: 'make-nadidurga',
+      number: '02',
+      name: 'Make Nadidurga',
+      category: 'Commercial',
+      tagline: 'Next, an office building.',
+      status: 'Completed',
+      location: '',
+      orientation: '',
+      year: '',
+      heroImage: domesticDetailReading,
+      gallery: [{ image: domesticDetailReading, caption: 'A thoughtful approach to the spaces where people spend their day' }],
+      essence: 'This time people would be spending their whole day inside, so we paid a lot more attention to light, air and how it feels to walk in. It filled up quickly, and it still feels good to walk past.',
+      metrics: [],
+    },
+    {
+      id: 'make-sampigehalli',
+      number: '04',
       name: 'Make Sampigehalli',
-      tagline: 'Homes shaped around daylight and private gardens.',
+      category: '',
+      tagline: 'Our first homes.',
       status: 'Coming Soon',
       location: 'North Bengaluru',
-      orientation: 'East-Facing Courtyard Matrix',
-      year: '2026',
+      orientation: '',
+      year: '',
       heroImage: architecturalResidence,
       gallery: [
         { image: architecturalResidence, caption: 'Central garden elevation and continuous eaves' },
         { image: morningRitualBreakfast, caption: 'Low morning sunlight over timber breakfast sills' },
         { image: connectionLivingTerrace, caption: 'Living room thresholds dissolving into the terrace' },
       ],
-      essence:
-        'A residential community calibrated to the natural movement of the sun. Deep verandas, hand-hewn limestone, and intimate interior courtyards designed for quiet privacy.',
-      metrics: [
-        { label: 'Custody', value: 'Founders on Site' },
-        { label: 'Eaves Depth', value: '900mm Shaded Eaves' },
-        { label: 'Landscape', value: 'Native Courtyard Flora' },
-      ],
+      essence: 'We’re still at the drawing stage, which mostly means long evenings arguing about where the light comes in and where the kids will play. Siddharth keeps asking the same question: “But would we live here?” So far, yes.',
+      metrics: [],
     },
     {
       id: 'make-borough',
-      number: '02',
+      number: '03',
       name: 'Make Borough',
-      tagline: 'Where our principles were first set in stone.',
+      category: 'Plotted community',
+      tagline: 'Then Borough, our first time building for families.',
       status: 'Completed',
-      location: 'Central Bengaluru',
-      orientation: 'North-South Cross Ventilation',
-      year: '2022',
+      location: 'Doddaballapur',
+      orientation: '',
+      year: '',
       heroImage: heroSunlitHome,
       gallery: [
         { image: heroSunlitHome, caption: 'Completed residence basking in tranquil natural light' },
         { image: domesticDetailReading, caption: 'Deep solid oak window bench crafted for quiet hours' },
         { image: solitudeQuietCorner, caption: 'Natural lime plaster walls and bespoke joinery' },
       ],
-      essence:
-        'The foundational MAKE realization. Every surface, joinery corner, and stone threshold was personally supervised and handed over, now home to its residents.',
-      metrics: [
-        { label: 'Status', value: 'Handed Over' },
-        { label: 'Materiality', value: 'Solid Oak & Limestone' },
-        { label: 'Living Experience', value: 'Thriving Community' },
-      ],
+      essence: 'Named streets, a zen garden and a lily pond. A few months after handover, kids were cycling around and neighbours were chatting by the pond. Anish said what we were all thinking: “We should be doing more of this.”',
+      metrics: [],
     },
   ];
 
+  const orderedProjects = [...richProjects].sort((a, b) => Number(a.number) - Number(b.number));
+
   const filteredProjects =
     activeFilter === 'all'
-      ? richProjects
-      : richProjects.filter((p) =>
+      ? orderedProjects
+      : orderedProjects.filter((p) =>
           activeFilter === 'coming-soon'
             ? p.status.toLowerCase().includes('soon')
             : p.status.toLowerCase().includes('completed')
@@ -105,6 +121,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
       {/* Hero Header Section */}
       <header className="relative z-10 pt-32 sm:pt-36 pb-16 sm:pb-20 border-b border-[#242D36]/12 max-w-7xl mx-auto px-6 md:px-12 lg:px-20">
+        <div className="mb-7 flex items-center justify-between border-y border-[#242D36]/15 py-3">
+          <span className="font-accent text-[10px] uppercase tracking-[0.22em] text-[#59212C] sm:text-[11px]">01 / Our work</span>
+          <span className="font-accent text-[10px] uppercase tracking-[0.18em] text-[#242D36]/50 sm:text-[11px]">How we got here</span>
+        </div>
         <div className="flex items-center justify-end gap-4 mb-8">
           {/* Quick Filter Switchers */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-full bg-[#242D36]/5 border border-[#242D36]/10 text-xs font-accent tracking-wider uppercase">
@@ -138,10 +158,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="font-serif-display text-[clamp(2.75rem,5.2vw,5rem)] font-normal leading-[0.98] text-[#242D36] tracking-[-0.045em]"
+              className="font-serif-display text-[clamp(2.35rem,4.2vw,4.35rem)] font-normal leading-[0.98] text-[#242D36] tracking-[-0.045em]"
             >
-              <span className="block">What we built</span>
-              <span className="block italic font-light text-[#59212C]">and what we are building</span>
+              <span className="block">We’ve built a few things.</span>
+              <span className="block italic font-light text-[#59212C]">Homes turned out to be our favourite.</span>
             </motion.h1>
           </div>
 
@@ -152,51 +172,68 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
               transition={{ duration: 0.7, delay: 0.2 }}
               className="text-base sm:text-lg text-[#242D36]/75 font-light leading-relaxed"
             >
-              No two pieces of land are the same, so no two Make projects are either. We keep the trees, sweat the small details, and build homes that feel lived in from day one, not like a showroom. One or two projects a year, full attention, right up until the last family moves in
+              A warehouse, then an office building, then a plotted community. Each one went well, and each one nudged us a bit closer to homes. Here’s how it went.
             </motion.p>
+            <div className="mt-5 flex items-center gap-3 font-accent text-[9px] uppercase tracking-[0.2em] text-[#59212C]/75 sm:text-[10px]">
+              <span className="h-px w-7 bg-[#59212C]/55" /> Four projects so far
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Expressive Projects Showcase */}
       <main className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-16 sm:py-24 space-y-28 sm:space-y-36">
-        {filteredProjects.map((project, pIdx) => {
-          return (
+        {filteredProjects.map((project) => {
+          const showcase = (
             <ProjectShowcaseBlock
-              key={project.id}
               project={project}
-              index={pIdx}
-              onExploreProject={() => {
+              onExploreProject={(() => {
                 const found = BRAND_CONFIG.projects.find((p) => p.id === project.id);
-                if (found) onExploreProject(found);
-              }}
+                return found ? () => onExploreProject(found) : undefined;
+              })()}
               onOpenEnquiry={() => onOpenEnquiry(project.name)}
             />
+          );
+
+          return (
+            <React.Fragment key={project.id}>
+              {project.id === 'make-sampigehalli' && activeFilter === 'all' ? (
+                <div className="space-y-8">
+                  <p className="font-serif-display text-3xl italic text-[#59212C] sm:text-4xl">So we did.</p>
+                  {showcase}
+                </div>
+              ) : showcase}
+            </React.Fragment>
           );
         })}
       </main>
 
-      {/* Bottom Expressive Conversation Banner */}
-      <section className="relative z-10 border-t border-[#242D36]/12 bg-[#DCD5C3]/40 py-20 px-6 md:px-12 lg:px-20">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          <span className="text-xs font-accent uppercase tracking-[0.26em] text-[#59212C] font-semibold">
-            PERSONAL DIALOGUE · DIRECT ACCESS
-          </span>
-          <h2 className="font-serif-display text-3xl sm:text-5xl text-[#242D36] font-normal tracking-tight">
-            Curious about what it feels like to live in a MAKE home?
-          </h2>
-          <p className="text-base sm:text-lg text-[#242D36]/75 font-light max-w-xl mx-auto leading-relaxed">
-            Our founders Gautham, Anish, and Sidharth answer every conversation personally. No brokers, no automated scripts.
-          </p>
+      {/* Closing note */}
+      <section className="paper-grain plaster-surface relative z-10 border-y border-[#242D36]/12 bg-[#E0D9C9] px-6 py-14 text-[#242D36] sm:py-18 md:px-12 lg:px-20 lg:py-20">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-9 flex items-center justify-between border-b border-[#242D36]/15 pb-4 sm:mb-12">
+            <span className="inline-flex items-center gap-3 font-accent text-[10px] uppercase tracking-[0.22em] text-[#59212C] sm:text-xs">
+              <span className="h-px w-7 bg-[#59212C]/55" /> Keep in touch
+            </span>
+            <span className="font-accent text-[10px] uppercase tracking-[0.2em] text-[#242D36]/50 sm:text-xs">More soon.</span>
+          </div>
 
-          <div className="pt-4 flex items-center justify-center gap-4">
-            <button
-              onClick={() => onOpenEnquiry()}
-              className="inline-flex items-center gap-3 px-8 py-3.5 bg-[#59212C] text-[#E0D9C9] hover:bg-[#431821] text-xs font-accent uppercase tracking-[0.16em] font-medium rounded-full shadow-md transition-colors cursor-pointer min-h-[48px]"
-            >
-              <span>Begin a Conversation</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          <div className="grid items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-14">
+            <h2 className="max-w-4xl font-serif-display text-[clamp(3.2rem,5.5vw,5.8rem)] font-normal leading-[0.92] tracking-[-0.045em] lg:col-span-8">
+              That’s us <span className="italic text-[#59212C]">so far.</span>
+            </h2>
+            <div className="max-w-md border-l border-[#59212C]/25 pl-6 sm:pl-8 lg:col-span-4">
+              <p className="max-w-sm text-base font-light leading-relaxed text-[#242D36]/75 sm:text-lg">
+                  If you’d like to keep up, just say hello.
+              </p>
+              <button
+                onClick={() => onOpenEnquiry()}
+                className="group mt-7 inline-flex min-h-12 items-center gap-5 rounded-full bg-[#59212C] px-6 py-3 text-xs font-accent font-medium uppercase tracking-[0.16em] text-[#E0D9C9] shadow-sm transition-[background-color,transform,gap] duration-300 hover:-translate-y-0.5 hover:gap-7 hover:bg-[#431821] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#59212C]"
+              >
+                <span>Say hello</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -210,6 +247,7 @@ const ProjectShowcaseBlock: React.FC<{
     id: string;
     number: string;
     name: string;
+    category: string;
     tagline: string;
     status: string;
     location: string;
@@ -220,10 +258,9 @@ const ProjectShowcaseBlock: React.FC<{
     essence: string;
     metrics: Array<{ label: string; value: string }>;
   };
-  index: number;
-  onExploreProject: () => void;
+  onExploreProject?: () => void;
   onOpenEnquiry: () => void;
-}> = ({ project, index, onExploreProject, onOpenEnquiry }) => {
+}> = ({ project, onExploreProject, onOpenEnquiry }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -235,156 +272,85 @@ const ProjectShowcaseBlock: React.FC<{
   const photoY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
 
   const activePhoto = project.gallery[0];
+  const projectLabels = [project.category, project.status, project.location].filter(Boolean);
 
   return (
     <article
       ref={containerRef}
       id={project.id}
-      className="scroll-mt-28 space-y-10"
+      className="scroll-mt-28"
     >
-      {/* Top Project Label Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#242D36]/15">
-        <div className="flex items-center gap-3.5">
-          <span className="font-mono text-sm tracking-widest text-[#59212C] font-semibold">
-            {project.number}
-          </span>
-          <span className="w-4 h-px bg-[#242D36]/25" />
-          <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-5xl text-[#242D36] tracking-tight">
-            {project.name}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-4 text-xs font-accent tracking-wider uppercase text-[#242D36]/65">
-          <span>{project.location}</span>
-          <span>•</span>
-          <span className="text-[#59212C] font-semibold">{project.status}</span>
-        </div>
-      </div>
-
-      {/* Main Photographic Stage (Large Filmic Frame) */}
-      <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/10] w-full rounded-2xl overflow-hidden bg-[#D8D0BF] border border-[#242D36]/15 shadow-xl group">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activePhoto.image}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full h-full relative"
-          >
-            <motion.img
-              src={activePhoto.image}
-              alt={activePhoto.caption}
-              style={{ scale: photoScale, y: photoY }}
-              className="w-full h-full object-cover transition-transform duration-700 ease-out"
-              loading="lazy"
-            />
-
-            {/* Tactile Noise Texture */}
-            <div
-              className="absolute inset-0 pointer-events-none mix-blend-overlay opacity-25"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E")`,
-              }}
-            />
-
-            {/* Gradient Scrim for Bottom Caption */}
-            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
-
-            {/* Caption & Perspective Switcher Bar */}
-            <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
-              <div className="max-w-md">
-                <p className="font-serif-display text-base sm:text-lg text-white font-normal italic">
-                  “{activePhoto.caption}”
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Editorial project notes and considered details */}
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="relative isolate overflow-hidden border-y border-[#242D36]/15 bg-[#E8E1D2]/20 py-9 sm:py-11 lg:py-14"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-75"
-          style={{
-            backgroundImage: `radial-gradient(ellipse at 82% 12%, rgba(217,199,165,.19), transparent 46%), linear-gradient(112deg, rgba(255,255,255,.16), transparent 42%, rgba(89,33,44,.025)), url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.13'/%3E%3C/svg%3E")`,
-            backgroundSize: '100% 100%, 100% 100%, 180px 180px',
-            backgroundBlendMode: 'normal, normal, multiply',
-          }}
-        />
-
-        <div className="relative z-10 mb-8 flex flex-wrap items-center justify-between gap-3 sm:mb-10">
-          <span className="inline-flex items-center gap-3 font-accent text-[10px] font-semibold uppercase tracking-[0.22em] text-[#59212C] sm:text-xs">
-            <span className="h-px w-7 bg-[#59212C]/65" />
-            A closer look at {project.name.replace('Make ', '')}
-          </span>
-          <span className="font-accent text-[10px] uppercase tracking-[0.18em] text-[#242D36]/50 sm:text-xs">
-            {project.orientation}
-          </span>
-        </div>
-
-        <div className="relative z-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            <p className="max-w-xl font-serif-display text-2xl font-normal italic leading-[1.2] tracking-tight text-[#242D36] sm:text-3xl lg:text-[2.5rem]">
-              {project.tagline}
-            </p>
-            <p className="mt-5 max-w-xl text-sm font-light leading-7 text-[#242D36]/75 sm:text-base sm:leading-8">
-              {project.essence}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
-              <button
-                onClick={onExploreProject}
-                className="group inline-flex min-h-10 items-center border-b border-[#59212C]/45 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#59212C] transition-colors hover:border-[#59212C] hover:text-[#431821] sm:text-xs"
-              >
-                Explore the project
-              </button>
-              <button
-                onClick={onOpenEnquiry}
-                className="inline-flex min-h-10 items-center border-b border-[#242D36]/25 py-2 text-[10px] uppercase tracking-[0.16em] text-[#242D36]/75 transition-colors hover:border-[#59212C]/70 hover:text-[#59212C] sm:text-xs"
-              >
-                Enquire
-              </button>
-            </div>
-          </div>
-
-          <div className="relative lg:col-span-7 lg:pl-3">
-            <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-[#242D36]/15 pb-3">
-              <h3 className="font-serif-display text-xl text-[#242D36] sm:text-2xl">Considered, down to the detail.</h3>
-              <span className="shrink-0 font-accent text-[10px] uppercase tracking-[0.18em] text-[#242D36]/45">A few essentials</span>
-            </div>
-            <div>
-              {project.metrics.map((m, mIdx) => (
-                <div
-                  key={m.label}
-                  className="group relative grid grid-cols-[2.5rem_1fr] items-baseline gap-4 border-b border-[#242D36]/12 py-4 transition-[padding,border-color] duration-300 hover:border-[#59212C]/35 hover:pl-2 sm:grid-cols-[3.25rem_1fr_auto] sm:gap-5 sm:py-5"
-                >
-                  <span className="font-serif-display text-xl italic text-[#59212C]/45 transition-colors duration-300 group-hover:text-[#59212C] sm:text-2xl">
-                    0{mIdx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block font-accent text-[9px] font-semibold uppercase tracking-[0.2em] text-[#59212C]/75 sm:text-[10px]">
-                      {m.label}
-                    </span>
-                    <span className="mt-1 block font-serif-display text-lg leading-snug text-[#242D36] sm:text-xl">
-                      {m.value}
-                    </span>
-                  </div>
-                  <span className="hidden h-px w-8 origin-right bg-[#59212C]/35 transition-transform duration-300 group-hover:scale-x-125 sm:block" aria-hidden="true" />
-                </div>
+      <div className="mb-8 flex flex-col gap-4 border-y border-[#242D36]/15 py-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-end gap-4 sm:gap-6">
+          <span className="font-serif-display text-5xl leading-none text-[#59212C]/40 sm:text-6xl">{project.number}</span>
+          <div className="border-l border-[#59212C]/25 pl-4 sm:pl-6">
+            <h2 className="font-serif-display text-3xl tracking-tight text-[#242D36] sm:text-4xl lg:text-5xl">{project.name}</h2>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-accent uppercase tracking-[0.14em] text-[#242D36]/60 sm:text-xs">
+              {projectLabels.map((label, labelIndex) => (
+                <React.Fragment key={label}>
+                  {labelIndex > 0 && <span aria-hidden="true" className="text-[#59212C]/55">·</span>}
+                  <span className={label === project.status ? 'text-[#59212C] font-semibold' : undefined}>{label}</span>
+                </React.Fragment>
               ))}
             </div>
           </div>
         </div>
-      </motion.div>
+        <span className="font-accent text-[10px] uppercase tracking-[0.18em] text-[#242D36]/50 sm:text-xs">Project {project.number} / 04</span>
+      </div>
+
+      <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-14">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="relative lg:col-span-5 lg:py-5"
+        >
+          <p className="max-w-xl font-serif-display text-2xl italic leading-[1.2] tracking-tight text-[#242D36] sm:text-3xl lg:text-[2.35rem]">
+            {project.tagline}
+          </p>
+          <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-[#242D36]/78 sm:text-lg sm:leading-8">
+            {project.essence}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            {onExploreProject && <button
+              onClick={onExploreProject}
+              className="inline-flex min-h-10 items-center border-b border-[#59212C]/45 py-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#59212C] transition-colors hover:border-[#59212C] hover:text-[#431821] sm:text-xs"
+            >
+              Explore the project
+            </button>}
+            <button
+              onClick={onOpenEnquiry}
+              className="inline-flex min-h-10 items-center border-b border-[#242D36]/25 py-2 text-[10px] uppercase tracking-[0.16em] text-[#242D36]/75 transition-colors hover:border-[#59212C]/70 hover:text-[#59212C] sm:text-xs"
+            >
+              Enquire
+            </button>
+          </div>
+        </motion.div>
+
+        <div className="relative lg:col-span-7">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-[#242D36]/15 bg-[#D8D0BF] shadow-[0_18px_48px_rgba(36,45,54,0.12)] sm:rounded-[2rem]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePhoto.image}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="relative h-full w-full"
+              >
+                <motion.img
+                  src={activePhoto.image}
+                  alt={activePhoto.caption}
+                  style={{ scale: photoScale, y: photoY }}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
     </article>
   );
 };
