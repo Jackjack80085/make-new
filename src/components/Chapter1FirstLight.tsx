@@ -105,17 +105,16 @@ export const Chapter1FirstLight: React.FC<Chapter1Props> = ({ onDiscoverClick })
               Personalized, thoughtfully designed homes, with a dedicated team that helps bring the community to life.
             </motion.p>
 
-            {/* Contextual Hero CTA: "See our work" */}
+            {/* Use the same filled pill treatment as the navigation enquiry CTA. */}
             <motion.button
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -2, backgroundColor: '#6e2936' }}
+              whileHover={{ y: -1, backgroundColor: '#6E2936' }}
               whileTap={{ scale: 0.98 }}
               onClick={onDiscoverClick}
-              className="group inline-flex items-center gap-3.5 bg-[#59212C] text-[#E0D9C9] px-8 py-3.5 text-xs md:text-sm tracking-[0.16em] uppercase font-medium transition-colors duration-200 min-h-[48px] rounded-full shadow-lg border border-[#E0D9C9]/10 relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0D9C9]"
+              className="group inline-flex min-h-[48px] items-center justify-center gap-3 rounded-full border border-[#E0D9C9]/30 bg-[#59212C] px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#F2EBDD] shadow-[0_8px_24px_rgba(20,12,13,.28)] transition-all duration-200 hover:border-[#E0D9C9]/55 hover:bg-[#6E2936] focus:outline-none focus-visible:ring-2 focus-visible:ring-current sm:px-6 md:text-sm"
             >
-              <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-white/0 via-white/10 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <span>See what living here looks like</span>
               <svg
                 className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"

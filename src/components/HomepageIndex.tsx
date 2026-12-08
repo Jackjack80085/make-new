@@ -1,22 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import foundersDesignTable from '../assets/images/founders_design_table_1792166121676.jpg';
-import communityWeekend from '../assets/images/connection_living_terrace_1791013851990.jpg';
-import communityFestival from '../assets/images/ourway-festivals-01.jpg';
-import communityWorkshopPhoto from '../assets/images/ourway-workshops-01.jpg';
-import communityFitnessPhoto from '../assets/images/ourway-fitness-01.jpg';
-import familyWeekendAlt from '../assets/images/ourway-family-weekends-02.jpg';
-import familyWeekendAltTwo from '../assets/images/ourway-family-weekends-03.jpg';
-import festivalAlt from '../assets/images/ourway-festivals-02.jpg';
-import festivalAltTwo from '../assets/images/ourway-festivals-03.jpg';
-import workshopAlt from '../assets/images/ourway-workshops-02.jpg';
-import workshopAltTwo from '../assets/images/ourway-workshops-03.jpg';
-import fitnessAlt from '../assets/images/ourway-fitness-02.jpg';
-import fitnessAltTwo from '../assets/images/ourway-fitness-03.jpg';
+import festivalBeforeDusk from '../assets/images/festival-01-before-dusk.jpg';
+import festivalDiwaliNight from '../assets/images/festival-02-diwali-night.jpg';
+import festivalSharedFlame from '../assets/images/festival-03-shared-flame.jpg';
+import festivalDawnCleanup from '../assets/images/festival-04-dawn-cleanup.jpg';
+import workshopPotteryCircle from '../assets/images/workshop-01-pottery-circle.jpg';
+import workshopHandsAtWheel from '../assets/images/workshop-02-hands-at-wheel.jpg';
+import workshopDryingBowls from '../assets/images/workshop-03-drying-bowls.jpg';
+import fitnessMatsAtDawn from '../assets/images/fitness-01-mats-at-dawn.jpg';
+import fitnessBacklitYoga from '../assets/images/fitness-02-backlit-yoga.jpg';
+import fitnessCoffeeAfterYoga from '../assets/images/fitness-03-coffee-after-yoga.jpg';
+import fitnessSundayBadminton from '../assets/images/fitness-04-sunday-badminton.jpg';
+import familyWeekendSetup from '../assets/images/family-weekend-01-setup.jpg';
+import familyWeekendMovie from '../assets/images/family-weekend-02-movie-night.jpg';
+import familyWeekendDetail from '../assets/images/family-weekend-03-shared-moment.jpg';
+import familyWeekendMorning from '../assets/images/family-weekend-04-morning-after.jpg';
 import foundersAlt from '../assets/images/ourway-founders-02.jpg';
 import foundersAltTwo from '../assets/images/ourway-founders-03.jpg';
 
@@ -37,7 +40,13 @@ const finishOptions = {
   ],
 };
 
-const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor }) => {
+const roomMoods = [
+  { name: 'Morning light', wall: '#DCD4C4', floor: '#A9805D' },
+  { name: 'Garden hour', wall: '#B5B7A0', floor: '#A9805D' },
+  { name: 'Clay evening', wall: '#C9A99A', floor: '#745841' },
+];
+
+const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolean; onAutoRotateChange: (value: boolean) => void }> = ({ wall, floor, autoRotate, onAutoRotateChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const invalidateRef = useRef<(() => void) | null>(null);
@@ -56,9 +65,9 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#d9d1c1');
@@ -69,6 +78,8 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.075;
+    controls.autoRotate = autoRotate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.autoRotateSpeed = 0.24;
     controls.enablePan = false;
     controls.minDistance = 7.2;
     controls.maxDistance = 13;
@@ -78,18 +89,78 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     controls.saveState();
     controlsRef.current = controls;
 
-    scene.add(new THREE.HemisphereLight('#fff9eb', '#625a4e', 1.65));
-    const sun = new THREE.DirectionalLight('#fff1d7', 2.4);
-    sun.position.set(-4, 7, 5);
+    scene.add(new THREE.HemisphereLight('#fffaf0', '#544f45', 1.2));
+    scene.add(new THREE.AmbientLight('#f4eee2', 0.34));
+    const sun = new THREE.DirectionalLight('#fff2dc', 2.15);
+    sun.position.set(-4.5, 7.5, 4.2);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -5;
+    sun.shadow.camera.right = 5;
+    sun.shadow.camera.top = 6;
+    sun.shadow.camera.bottom = -4;
+    sun.shadow.bias = -0.00018;
     scene.add(sun);
-    const fill = new THREE.DirectionalLight('#dfe8dc', 0.85);
-    fill.position.set(5, 4, -4);
+    const fill = new THREE.DirectionalLight('#e7ebdf', 0.62);
+    fill.position.set(4.5, 3.5, -3.5);
     scene.add(fill);
 
     const roleMaterials: Record<'wall' | 'floor', THREE.Material[]> = { wall: [], floor: [] };
-    const makeMaterial = (color: string, roughness = 0.82, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const surfaceTexture = (kind: 'plaster' | 'oak' | 'linen') => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.fillStyle = '#f4f1e9';
+        context.fillRect(0, 0, 512, 512);
+        if (kind === 'oak') {
+          for (let i = 0; i < 175; i++) {
+            const y = Math.random() * 512;
+            context.strokeStyle = i % 3 === 0 ? 'rgba(111,75,46,.15)' : 'rgba(145,111,75,.09)';
+            context.lineWidth = 0.4 + Math.random() * 1.4;
+            context.beginPath();
+            context.moveTo(0, y);
+            context.bezierCurveTo(150, y + Math.random() * 5 - 2.5, 350, y + Math.random() * 5 - 2.5, 512, y + Math.random() * 5 - 2.5);
+            context.stroke();
+          }
+          for (let i = 0; i < 7; i++) {
+            const x = Math.random() * 512;
+            const y = Math.random() * 512;
+            context.strokeStyle = 'rgba(119,83,53,.08)';
+            context.lineWidth = 2 + Math.random() * 2;
+            context.beginPath(); context.ellipse(x, y, 5 + Math.random() * 9, 2, 0, 0, Math.PI * 2); context.stroke();
+          }
+        } else if (kind === 'linen') {
+          for (let i = 0; i < 512; i += 4) {
+            context.strokeStyle = i % 8 === 0 ? 'rgba(98,83,68,.09)' : 'rgba(255,255,255,.24)';
+            context.lineWidth = 1;
+            context.beginPath(); context.moveTo(i, 0); context.lineTo(i + 2, 512); context.stroke();
+            context.beginPath(); context.moveTo(0, i); context.lineTo(512, i + 2); context.stroke();
+          }
+        } else {
+          for (let i = 0; i < 5200; i++) {
+            const shade = i % 2 ? 'rgba(119,107,91,.035)' : 'rgba(255,255,255,.07)';
+            context.fillStyle = shade;
+            context.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2, 1 + Math.random() * 2);
+          }
+        }
+      }
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      return texture;
+    };
+    const plasterTexture = surfaceTexture('plaster');
+    const oakTexture = surfaceTexture('oak');
+    const linenTexture = surfaceTexture('linen');
+    const makeMaterial = (color: string, roughness = 0.82, metalness = 0, map?: THREE.Texture, bumpMap?: THREE.Texture) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness, map, bumpMap, bumpScale: bumpMap ? 0.018 : 0 });
+    const plasterMaterial = makeMaterial('#DCD4C4', 0.94, 0, plasterTexture, plasterTexture);
+    const oakMaterial = makeMaterial('#A9805D', 0.72, 0, oakTexture, oakTexture);
+    const linenMaterial = makeMaterial('#9d8b73', 0.98, 0, linenTexture, linenTexture);
     const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, position: [number, number, number], role?: 'wall' | 'floor', rotation?: [number, number, number]) => {
       const object = new THREE.Mesh(geometry, material);
       object.position.set(...position);
@@ -103,70 +174,83 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
       scene.add(object);
       return object;
     };
-    const box = (size: [number, number, number], position: [number, number, number], color: string, role?: 'wall' | 'floor', round = 0.025) => {
+    const box = (size: [number, number, number], position: [number, number, number], color: string | THREE.Material, role?: 'wall' | 'floor', round = 0.025) => {
       const geometry = round > 0
         ? new RoundedBoxGeometry(...size, 3, Math.min(round, size[0] / 4, size[1] / 4, size[2] / 4))
         : new THREE.BoxGeometry(...size);
-      return mesh(geometry, makeMaterial(color), position, role);
+      return mesh(geometry, typeof color === 'string' ? makeMaterial(color) : color, position, role);
     };
     const cylinder = (top: number, bottom: number, height: number, position: [number, number, number], color: string) =>
       mesh(new THREE.CylinderGeometry(top, bottom, height, 28), makeMaterial(color, 0.58), position);
 
     // Rebuilt as a simple, legible room vignette: two painted walls and a fully visible floor.
-    box([7.2, 0.14, 6.2], [0, -0.08, 0], '#A9805D', 'floor', 0);
-    box([1.48, 3.7, 0.15], [-2.86, 1.78, -3.02], '#DCD4C4', 'wall', 0);
-    box([1.38, 3.7, 0.15], [2.91, 1.78, -3.02], '#DCD4C4', 'wall', 0);
-    box([4.34, 0.58, 0.15], [0.05, 0.39, -3.02], '#DCD4C4', 'wall', 0);
-    box([4.34, 0.4, 0.15], [0.05, 3.5, -3.02], '#DCD4C4', 'wall', 0);
-    box([0.15, 3.7, 6.05], [-3.52, 1.78, 0], '#D3CBBB', 'wall', 0);
+    box([7.2, 0.14, 6.2], [0, -0.08, 0], oakMaterial, 'floor', 0);
+    box([1.48, 3.7, 0.15], [-2.86, 1.78, -3.02], plasterMaterial, 'wall', 0);
+    box([1.38, 3.7, 0.15], [2.91, 1.78, -3.02], plasterMaterial, 'wall', 0);
+    box([4.34, 0.58, 0.15], [0.05, 0.39, -3.02], plasterMaterial, 'wall', 0);
+    box([4.34, 0.4, 0.15], [0.05, 3.5, -3.02], plasterMaterial, 'wall', 0);
+    box([0.15, 3.7, 6.05], [-3.52, 1.78, 0], plasterMaterial, 'wall', 0);
     box([7.2, 0.13, 0.2], [0, 0.04, -2.9], '#B6A990', undefined, 0);
     box([0.2, 0.13, 6.05], [-3.4, 0.04, 0], '#B6A990', undefined, 0);
 
-    // A soft, natural garden view sits just outside the large divided picture window.
-    const gardenCanvas = document.createElement('canvas');
-    gardenCanvas.width = 960;
-    gardenCanvas.height = 560;
-    const gardenCtx = gardenCanvas.getContext('2d');
-    if (gardenCtx) {
-      const sky = gardenCtx.createLinearGradient(0, 0, 0, 560);
-      sky.addColorStop(0, '#d5d5bd'); sky.addColorStop(.5, '#93a58a'); sky.addColorStop(1, '#65785f');
-      gardenCtx.fillStyle = sky; gardenCtx.fillRect(0, 0, 960, 560);
-      gardenCtx.fillStyle = 'rgba(235,225,196,.35)'; gardenCtx.fillRect(0, 0, 960, 150);
-      const trees = [90, 286, 548, 814, 994];
-      trees.forEach((treeX, treeIndex) => {
-        const treeTop = 38 + ((treeIndex * 67) % 130);
-        gardenCtx.fillStyle = treeIndex % 2 ? 'rgba(80,102,72,.94)' : 'rgba(107,126,83,.94)';
-        gardenCtx.beginPath();
-        gardenCtx.moveTo(treeX - 20, 340);
-        gardenCtx.bezierCurveTo(treeX - 54, 210, treeX - 68, treeTop + 100, treeX - 8, treeTop);
-        gardenCtx.bezierCurveTo(treeX + 34, treeTop + 72, treeX + 38, 235, treeX + 18, 350);
-        gardenCtx.closePath(); gardenCtx.fill();
-        gardenCtx.fillStyle = 'rgba(219,204,170,.56)';
-        gardenCtx.beginPath(); gardenCtx.moveTo(treeX - 8, treeTop + 26); gardenCtx.lineTo(treeX + 9, treeTop + 31); gardenCtx.lineTo(treeX + 10, 435); gardenCtx.lineTo(treeX - 8, 435); gardenCtx.fill();
-        for (let leafIndex = 0; leafIndex < 32; leafIndex++) {
-          const seed = treeIndex * 173 + leafIndex * 47;
-          const x = treeX - 75 + (seed * 29 % 150);
-          const y = treeTop + 5 + (seed * 17 % 170);
-          const radius = 18 + (seed * 11 % 32);
-          gardenCtx.fillStyle = ['rgba(64,91,59,.64)','rgba(154,166,116,.68)','rgba(111,135,82,.72)','rgba(194,189,139,.54)'][seed % 4];
-          gardenCtx.beginPath(); gardenCtx.ellipse(x, y, radius * 1.24, radius * .62, (seed % 23) / 28, 0, Math.PI * 2); gardenCtx.fill();
-        }
-      });
-      gardenCtx.fillStyle = '#526b50';
-      gardenCtx.beginPath(); gardenCtx.moveTo(0, 380); gardenCtx.quadraticCurveTo(450, 250, 960, 385); gardenCtx.lineTo(960, 560); gardenCtx.lineTo(0, 560); gardenCtx.fill();
-      for (let i = 0; i < 260; i++) {
-        const x = (i * 83) % 960, y = 280 + ((i * 47) % 260);
-        gardenCtx.fillStyle = i % 2 ? 'rgba(190,194,143,.58)' : 'rgba(42,71,49,.48)';
-        gardenCtx.beginPath(); gardenCtx.ellipse(x, y, 8 + (i % 7), 3 + (i % 4), (i % 5) * .18, 0, Math.PI * 2); gardenCtx.fill();
-      }
+    // A small 3D courtyard sits beyond the open window, so the view has real depth.
+    const outdoorGround = makeMaterial('#647552', 0.97);
+    const outdoorStone = makeMaterial('#b4a991', 0.92, 0, plasterTexture, plasterTexture);
+    const outdoorWall = makeMaterial('#d2c8b5', 0.92, 0, plasterTexture, plasterTexture);
+    box([7, 0.16, 5.5], [0, -0.04, -5.85], outdoorGround, undefined, 0);
+    box([7, 3.4, 0.18], [0, 1.62, -7.75], outdoorWall, undefined, 0);
+    box([7.1, 0.16, 5.4], [0, 3.35, -5.9], '#c8bda9', undefined, 0);
+    // A quiet path runs through the courtyard, with irregular limestone stepping stones.
+    for (let i = 0; i < 7; i++) {
+      const stone = box([0.52, 0.035, 0.6], [-0.35 + (i % 2) * 0.42, 0.055, -4.35 - i * 0.38], outdoorStone, undefined, 0.025);
+      stone.rotation.y = (i % 2 ? -1 : 1) * 0.035;
     }
-    const gardenTexture = new THREE.CanvasTexture(gardenCanvas);
-    gardenTexture.colorSpace = THREE.SRGBColorSpace;
-    const gardenView = mesh(new THREE.PlaneGeometry(4.18, 2.36), new THREE.MeshBasicMaterial({ map: gardenTexture }), [0.05, 2.04, -3.13]);
-    gardenView.castShadow = false;
-    gardenView.receiveShadow = false;
     const foliageA = makeMaterial('#60765e', 0.95);
     const foliageB = makeMaterial('#93a17c', 0.94);
+    const foliageC = makeMaterial('#788b69', 0.95);
+    const bark = makeMaterial('#77634d', 0.98);
+    // Courtyard trees are modeled from trunks, branches, and clustered leaf masses.
+    // Everything beyond the window is geometry: no image or skybox texture.
+    const makeCourtyardTree = (x: number, z: number, scale: number) => {
+      const trunk = mesh(new THREE.CylinderGeometry(0.09 * scale, 0.15 * scale, 2.25 * scale, 9), bark, [x, 1.08 * scale, z]);
+      trunk.rotation.z = -0.06;
+      for (let branch = 0; branch < 4; branch++) {
+        const direction = branch * Math.PI * 0.5 + 0.35;
+        const limb = mesh(new THREE.CylinderGeometry(0.025 * scale, 0.055 * scale, 0.9 * scale, 7), bark,
+          [x + Math.cos(direction) * 0.28 * scale, 1.72 * scale, z + Math.sin(direction) * 0.22 * scale]);
+        limb.rotation.z = Math.cos(direction) * -0.52;
+        limb.rotation.x = Math.sin(direction) * 0.42;
+      }
+      for (let leaf = 0; leaf < 13; leaf++) {
+        const angle = leaf * 2.399;
+        const ring = 0.32 + (leaf % 4) * 0.16;
+        const crown = mesh(new THREE.IcosahedronGeometry((0.3 + (leaf % 3) * 0.035) * scale, 1),
+          [foliageA, foliageB, foliageC][leaf % 3],
+          [x + Math.cos(angle) * ring * scale, (2.32 + (leaf % 4) * 0.15) * scale, z + Math.sin(angle) * ring * scale]);
+        crown.scale.set(1.12, 0.9, 0.98);
+      }
+    };
+    makeCourtyardTree(-2.85, -6.05, 0.9);
+    makeCourtyardTree(2.9, -6.45, 1.02);
+    for (let i = 0; i < 9; i++) {
+      const x = -3.0 + i * 0.74;
+      const shrub = mesh(new THREE.IcosahedronGeometry(0.32 + (i % 3) * 0.045, 1), i % 2 ? foliageA : foliageC,
+        [x, 0.25, -5.55 - (i % 2) * 0.24]);
+      shrub.scale.set(1.25, 0.8, 0.78);
+    }
+    // A pair of low planters anchors the window view and gives the courtyard depth.
+    for (const x of [-1.85, 1.82]) {
+      cylinder(0.28, 0.36, 0.42, [x, 0.23, -4.95], '#a89071');
+      for (let leaf = 0; leaf < 7; leaf++) {
+        const angle = leaf * Math.PI * 2 / 7;
+        const stem = mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.72 + (leaf % 3) * 0.08, 7), bark,
+          [x + Math.cos(angle) * 0.16, 0.82, -4.95 + Math.sin(angle) * 0.14]);
+        stem.rotation.z = Math.cos(angle) * 0.22;
+        const leafMesh = mesh(new THREE.IcosahedronGeometry(0.19, 1), leaf % 2 ? foliageA : foliageB,
+          [x + Math.cos(angle) * 0.32, 1.08 + (leaf % 3) * 0.1, -4.95 + Math.sin(angle) * 0.28]);
+        leafMesh.scale.set(0.62, 1.45, 0.42);
+      }
+    }
     const windowFrame = '#514D43';
     box([4.34, 0.075, 0.13], [0.05, 0.68, -2.9], windowFrame, undefined, 0);
     box([4.34, 0.075, 0.13], [0.05, 3.4, -2.9], windowFrame, undefined, 0);
@@ -175,14 +259,15 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     box([0.055, 2.58, 0.14], [0.05, 2.04, -2.88], '#625C50', undefined, 0);
 
     // Long seams and alternating grain values make the selected floor finish read clearly.
-    const plankMaterial = makeMaterial('#A9805D', 0.9);
+    const plankMaterial = oakMaterial;
     for (let i = 0; i < 12; i++) {
       const plank = mesh(new THREE.BoxGeometry(7.08, 0.012, 0.5), plankMaterial, [0, 0.002, -2.72 + i * 0.51], 'floor');
       plank.castShadow = false;
     }
     const floorSeams = new THREE.MeshStandardMaterial({ color: '#473B30', roughness: 1, transparent: true, opacity: 0.24 });
     for (let i = 0; i < 11; i++) mesh(new THREE.BoxGeometry(7.08, 0.003, 0.012), floorSeams, [0, 0.012, -2.465 + i * 0.51]);
-    box([5.1, 0.04, 2.55], [0.1, 0.035, 0.1], '#C7B99F', undefined, 0.06);
+    const rugMaterial = makeMaterial('#C7B99F', 1, 0, linenTexture, linenTexture);
+    box([5.1, 0.04, 2.55], [0.1, 0.035, 0.1], rugMaterial, undefined, 0.06);
     const rugLine = new THREE.MeshStandardMaterial({ color: '#d5c8ae', roughness: 1, transparent: true, opacity: 0.12 });
     for (let i = 0; i < 8; i++) {
       const line = mesh(new THREE.BoxGeometry(5.12, 0.003, 0.006), rugLine, [0.08, 0.061, -0.98 + i * 0.31]);
@@ -191,9 +276,9 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
 
     // Sofa with separate cushions, arms and accent pillows.
     box([2.72, 0.4, 0.96], [-0.28, 0.39, -0.48], '#725c48', undefined, 0.12);
-    box([2.68, 0.72, 0.28], [-0.28, 0.89, -0.86], '#9d8b73', undefined, 0.12);
-    box([0.34, 0.73, 0.96], [-1.47, 0.72, -0.45], '#9d8b73', undefined, 0.12);
-    box([0.34, 0.73, 0.96], [0.91, 0.72, -0.45], '#9d8b73', undefined, 0.12);
+    box([2.68, 0.72, 0.28], [-0.28, 0.89, -0.86], linenMaterial, undefined, 0.12);
+    box([0.34, 0.73, 0.96], [-1.47, 0.72, -0.45], linenMaterial, undefined, 0.12);
+    box([0.34, 0.73, 0.96], [0.91, 0.72, -0.45], linenMaterial, undefined, 0.12);
     for (const x of [-1.02, -0.28, 0.46]) box([0.7, 0.18, 0.72], [x, 0.65, -0.29], '#b6a58b', undefined, 0.07);
     box([0.5, 0.44, 0.17], [-0.95, 1.02, -0.67], '#78816e', undefined, 0.12).rotation.z = -0.14;
     box([0.5, 0.44, 0.17], [0.4, 1.02, -0.67], '#9c6651', undefined, 0.12).rotation.z = 0.14;
@@ -209,7 +294,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     }
     // Reading chair and low console in the daylight.
     box([0.86, 0.18, 0.76], [2.1, 0.38, 0.91], '#80664d', undefined, 0.1);
-    box([0.86, 0.64, 0.18], [2.1, 0.8, 0.55], '#9d8b73', undefined, 0.1);
+    box([0.86, 0.64, 0.18], [2.1, 0.8, 0.55], linenMaterial, undefined, 0.1);
     box([0.15, 0.68, 0.66], [1.74, 0.69, 0.87], '#80664d', undefined, 0.07);
     box([0.15, 0.68, 0.66], [2.46, 0.69, 0.87], '#80664d', undefined, 0.07);
 
@@ -254,7 +339,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
     visibilityObserver.observe(canvas);
     const draw = () => {
       frame = requestAnimationFrame(draw);
-      if (!visible || !dirty) return;
+      if (!visible || (!dirty && !controls.autoRotate)) return;
       controls.update();
       renderer.render(scene, camera);
       dirty = false;
@@ -275,29 +360,57 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string }> = ({ wall, floor
           (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose());
         }
       });
-      gardenTexture.dispose();
+      plasterTexture.dispose();
+      oakTexture.dispose();
+      linenTexture.dispose();
       renderer.dispose();
     };
   }, []);
 
   useEffect(() => {
+    if (controlsRef.current) controlsRef.current.autoRotate = autoRotate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    invalidateRef.current?.();
+  }, [autoRotate]);
+
+  useEffect(() => {
     const colors: Record<'wall' | 'floor', string> = { wall, floor };
+    const startColors = new Map<THREE.Material, THREE.Color>();
+    const targetColors = new Map<THREE.Material, THREE.Color>();
     (['wall', 'floor'] as const).forEach((role) => {
-      const color = colors[role];
       materialsRef.current[role].forEach((material) => {
-        if ('color' in material && material.color instanceof THREE.Color) material.color.set(color);
+        if ('color' in material && material.color instanceof THREE.Color) {
+          startColors.set(material, material.color.clone());
+          targetColors.set(material, new THREE.Color(colors[role]));
+        }
       });
     });
-    invalidateRef.current?.();
+    const startTime = performance.now();
+    let animationFrame = 0;
+    const animateFinish = (now: number) => {
+      const progress = Math.min((now - startTime) / 420, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      targetColors.forEach((target, material) => {
+        const color = (material as THREE.MeshStandardMaterial).color;
+        color.copy(startColors.get(material) ?? color).lerp(target, eased);
+      });
+      invalidateRef.current?.();
+      if (progress < 1) animationFrame = requestAnimationFrame(animateFinish);
+    };
+    animationFrame = requestAnimationFrame(animateFinish);
+    return () => cancelAnimationFrame(animationFrame);
   }, [wall, floor]);
 
   return (
     <div className="absolute inset-0">
       <canvas ref={canvasRef} className="h-full w-full touch-none cursor-grab active:cursor-grabbing" aria-label="Interactive 3D room. Drag to explore, then customize wall paint and flooring." />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#322d25]/15 to-transparent" />
-      <div className="absolute left-5 top-5 rounded-full border border-white/60 bg-[#f7f1e5]/80 px-4 py-2 font-accent text-[9px] uppercase tracking-[.2em] text-[#59212C] backdrop-blur">Live room · 3D</div>
-      <span className="absolute bottom-4 left-5 rounded-full bg-[#f7f1e5]/75 px-3 py-1.5 font-accent text-[8px] uppercase tracking-[.16em] text-[#59212C]/75 backdrop-blur">Drag to explore · scroll to zoom</span>
-      <button type="button" onClick={() => controlsRef.current?.reset()} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-[#f7f1e5]/80 text-[#59212C] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C]" aria-label="Reset room view" title="Reset room view"><RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /></button>
+      <div className="absolute left-5 top-5 font-accent text-[9px] uppercase tracking-[.2em] text-[#59212C]">Live room · 3D</div>
+      <span className="absolute bottom-4 left-5 font-accent text-[8px] uppercase tracking-[.16em] text-[#59212C]/75">Drag to look around · scroll to zoom</span>
+      <button type="button" onClick={() => onAutoRotateChange(!autoRotate)} className="absolute right-[4.35rem] top-5 flex min-h-10 items-center gap-2 text-[#59212C] transition hover:text-[#7C3945] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#ded5c5]" aria-label={autoRotate ? 'Pause the slow room view' : 'Start the slow room view'} title={autoRotate ? 'Pause room motion' : 'Start room motion'}>
+        {autoRotate ? <Pause className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> : <Play className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />}
+        <span className="font-accent text-[8px] uppercase tracking-[.13em]">{autoRotate ? 'Pause view' : 'Slow view'}</span>
+      </button>
+      <button type="button" onClick={() => controlsRef.current?.reset()} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center text-[#59212C] transition hover:text-[#7C3945] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#ded5c5]" aria-label="Reset room view" title="Reset room view"><RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /></button>
     </div>
   );
 };
@@ -305,31 +418,54 @@ const lifestyleMoments = [
   {
     title: 'Family weekends',
     detail: 'Movie nights, flea markets, kids’ camps and potlucks. Something on the calendar every weekend, if you want it.',
-    images: [communityWeekend, familyWeekendAlt, familyWeekendAltTwo],
-    alt: 'Neighbours and family enjoying a relaxed weekend together in a leafy courtyard',
+    images: [familyWeekendSetup, familyWeekendMovie, familyWeekendDetail, familyWeekendMorning],
+    alt: 'Neighbours preparing a courtyard for a family movie night',
     caption: 'Make room for the good bits',
   },
   {
     title: 'Festivals',
     detail: 'Diwali nights, Christmas evenings, Ugadi and Sankranti. Lights, food and the whole building together, organised so you don’t have to.',
-    images: [communityFestival, festivalAlt, festivalAltTwo],
+    images: [festivalBeforeDusk, festivalDiwaliNight, festivalSharedFlame, festivalDawnCleanup],
     alt: 'Neighbours and families celebrating together at a softly lit courtyard festival',
     caption: 'A little more to celebrate',
   },
   {
     title: 'Workshops',
     detail: 'Pottery, cooking, gardening and art for the kids. Come curious and leave with something slightly wonky that you made yourself.',
-    images: [communityWorkshopPhoto, workshopAlt, workshopAltTwo],
+    images: [workshopPotteryCircle, workshopHandsAtWheel, workshopDryingBowls],
     alt: 'Neighbours and a child shaping pottery together in a light-filled community studio',
     caption: 'Try something with your hands',
   },
   {
     title: 'Fitness',
     detail: 'Morning run clubs, yoga sessions and weekend sports. Easy reasons to get moving with the people next door.',
-    images: [communityFitnessPhoto, fitnessAlt, fitnessAltTwo],
+    images: [fitnessMatsAtDawn, fitnessBacklitYoga, fitnessCoffeeAfterYoga, fitnessSundayBadminton],
     alt: 'Neighbours sharing a gentle morning yoga session on a leafy lawn',
     caption: 'Find your own rhythm',
   },
+];
+const familyWeekendFrameAlts = [
+  'A community team strings marigolds in a leafy courtyard before movie night',
+  'Neighbours watch an outdoor film together beneath softly lit apartment windows',
+  'A neighbour offers a napkin as someone gathers spilled popcorn beside a burgundy cushion',
+  'Residents help fold away the movie screen in the quiet courtyard morning',
+];
+const festivalFrameAlts = [
+  'An empty courtyard prepared for Diwali, with a half-drawn rangoli and bowls of colour powder',
+  'Neighbours pass a lit diya around a rangoli as their apartment balconies glow at night',
+  'An older neighbour and a child cup the same diya flame hand to hand',
+  'The community team quietly sweeps spent diyas and petals from the courtyard at dawn',
+];
+const workshopFrameAlts = [
+  'A grandmother guides a neighbour’s child at the pottery wheel while residents work around a pergola table',
+  'An older neighbour gently guides a child’s clay-covered hands shaping a bowl on the wheel',
+  'Slightly wonky handmade bowls with masking-tape name tags drying on a wooden plank',
+];
+const fitnessFrameAlts = [
+  'An instructor lays out yoga mats on the cool, dewy courtyard lawn before sunrise',
+  'A mixed-age yoga group stretches together in soft backlight, with long shadows on the lawn',
+  'Neighbours reach for steel tumblers of filter coffee and tender coconuts after yoga',
+  'Two neighbours play Sunday badminton as the shuttlecock hangs in the morning light',
 ];
 
 const lifestyleEmblemTexture = `url("data:image/svg+xml,${encodeURIComponent(
@@ -345,13 +481,34 @@ const lifestyleEmblemTexture = `url("data:image/svg+xml,${encodeURIComponent(
 
 export const HomepageIndex: React.FC = () => {
   const [activeMoment, setActiveMoment] = useState(0);
+  const [activeWeekendImage, setActiveWeekendImage] = useState(0);
   const [carouselDirection, setCarouselDirection] = useState(1);
+  const [pauseWeekendAutoplay, setPauseWeekendAutoplay] = useState(false);
   const [activeFinish, setActiveFinish] = useState<'Paint' | 'Flooring'>('Paint');
+  const [roomAutoRotate, setRoomAutoRotate] = useState(true);
+  const [previewFinish, setPreviewFinish] = useState<{ finish: 'Paint' | 'Flooring'; color: string } | null>(null);
   const [selectedFinishes, setSelectedFinishes] = useState<Record<'Paint' | 'Flooring', string>>({
     Paint: '#DCD4C4',
     Flooring: '#A9805D',
   });
   const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (reduceMotion) setRoomAutoRotate(false);
+  }, [reduceMotion]);
+  useEffect(() => {
+    if (pauseWeekendAutoplay || reduceMotion) return;
+    const imageCount = lifestyleMoments[activeMoment].images.length;
+    if (imageCount < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveWeekendImage((current) => (current + 1) % imageCount);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [activeMoment, pauseWeekendAutoplay, reduceMotion]);
+  const selectMoment = (index: number, direction?: number) => {
+    setCarouselDirection(direction ?? (index >= activeMoment ? 1 : -1));
+    setActiveMoment(index);
+    setActiveWeekendImage(0);
+  };
 
   return (
   <>
@@ -399,6 +556,17 @@ export const HomepageIndex: React.FC = () => {
           <AnimatePresence mode="wait" initial={false} custom={carouselDirection}>
             {(() => {
               const moment = lifestyleMoments[activeMoment];
+              const imageIndex = activeWeekendImage % moment.images.length;
+              const image = moment.images[imageIndex];
+              const imageAlt = activeMoment === 0
+                ? familyWeekendFrameAlts[imageIndex]
+                : activeMoment === 1
+                  ? festivalFrameAlts[imageIndex]
+                  : activeMoment === 2
+                    ? workshopFrameAlts[imageIndex]
+                    : activeMoment === 3
+                      ? fitnessFrameAlts[imageIndex]
+                      : moment.alt;
               return (
                 <motion.article
                   key={moment.title}
@@ -410,20 +578,41 @@ export const HomepageIndex: React.FC = () => {
                   className="min-h-48"
                   aria-live="polite"
                 >
-                  <div className="grid gap-7 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] sm:items-center sm:gap-10 lg:gap-16">
+                  <div className="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,.9fr)] lg:items-center lg:gap-14 xl:gap-20">
+                    <div className="space-y-3.5">
                     <motion.div
-                      className="group relative isolate overflow-hidden rounded-[1.35rem] border border-[#E0D9C9]/20 bg-[#E0D9C9]/5 shadow-[0_18px_50px_rgba(0,0,0,.2)]"
+                      className="relative isolate overflow-hidden rounded-[1.2rem] border border-[#E0D9C9]/20 bg-[#E0D9C9]/5 shadow-[0_16px_42px_rgba(0,0,0,.16)]"
                       initial={reduceMotion ? false : { opacity: 0, scale: .97 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: .55, ease: [0.22, 1, 0.36, 1] }}
+                      onMouseEnter={() => setPauseWeekendAutoplay(true)}
+                      onMouseLeave={() => setPauseWeekendAutoplay(false)}
+                      onFocus={() => setPauseWeekendAutoplay(true)}
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPauseWeekendAutoplay(false);
+                      }}
                     >
-                      <motion.img src={moment.images[0]} alt={moment.alt} initial={{ opacity: 0.75, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] sm:aspect-[5/4]" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#17231B]/75 via-transparent to-[#17231B]/5" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-5">
-                        <span className="font-accent text-[9px] uppercase tracking-[.19em] text-[#F0E8D8]/90 sm:text-[10px]">{moment.caption}</span>
-                      </div>
-                      <span className="absolute left-4 top-4 rounded-full border border-white/35 bg-[#253329]/55 px-3 py-1.5 font-accent text-[9px] tracking-[.14em] text-[#F0E8D8] backdrop-blur-sm">0{activeMoment + 1} / 04</span>
+                      <AnimatePresence mode="wait" initial={false} custom={carouselDirection}>
+                      <motion.img key={image} src={image} alt={imageAlt} custom={carouselDirection} initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: carouselDirection * 28, scale: 1.025 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: carouselDirection * -28, scale: .99 }} transition={{ duration: .32, ease: [0.22, 1, 0.36, 1] }} className="block h-auto w-full object-contain" />
+                      </AnimatePresence>
+                      <button
+                        type="button"
+                        onClick={() => setActiveWeekendImage((current) => (current - 1 + moment.images.length) % moment.images.length)}
+                        aria-label={`Previous ${moment.title.toLowerCase()} image`}
+                        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E0D9C9]/35 bg-[#243126]/55 text-[#E0D9C9]/90 shadow-sm backdrop-blur-[2px] transition hover:border-[#E0D9C9]/65 hover:bg-[#243126]/75 hover:text-[#E0D9C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9C7A5] sm:left-4 sm:h-10 sm:w-10"
+                      >
+                        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveWeekendImage((current) => (current + 1) % moment.images.length)}
+                        aria-label={`Next ${moment.title.toLowerCase()} image`}
+                        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#E0D9C9]/35 bg-[#243126]/55 text-[#E0D9C9]/90 shadow-sm backdrop-blur-[2px] transition hover:border-[#E0D9C9]/65 hover:bg-[#243126]/75 hover:text-[#E0D9C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9C7A5] sm:right-4 sm:h-10 sm:w-10"
+                      >
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                      </button>
                     </motion.div>
+                    </div>
                     <div className="max-w-xl">
                       <div className="mb-4 flex items-center gap-3 font-accent text-[9px] uppercase tracking-[.19em] text-[#D9C7A5]/70">
                         <span className="h-px w-7 bg-[#D9C7A5]/55" /> A little life at Make
@@ -439,30 +628,30 @@ export const HomepageIndex: React.FC = () => {
               );
             })()}
           </AnimatePresence>
-          <div className="mt-6 flex items-center justify-between border-t border-[#E0D9C9]/15 pt-5">
-            <div className="flex items-center gap-2" aria-label={`Slide ${activeMoment + 1} of ${lifestyleMoments.length}`}>
+          <div className="mt-7 grid gap-4 border-t border-[#E0D9C9]/15 pt-5 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-1 sm:grid-cols-4 sm:gap-x-6" role="tablist" aria-label={`Browse Life at Make, theme ${activeMoment + 1} of ${lifestyleMoments.length}`}>
               {lifestyleMoments.map((moment, index) => (
                 <button
                   key={moment.title}
                   type="button"
-                  onClick={() => {
-                    setCarouselDirection(index > activeMoment ? 1 : -1);
-                    setActiveMoment(index);
-                  }}
-                  className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9C7A5] ${index === activeMoment ? 'w-8 bg-[#D9C7A5]' : 'w-1.5 bg-[#E0D9C9]/35 hover:bg-[#E0D9C9]/65'}`}
-                  aria-label={`Show ${moment.title}`}
-                  aria-current={index === activeMoment ? 'true' : undefined}
-                />
+                  role="tab"
+                  aria-selected={index === activeMoment}
+                  onClick={() => selectMoment(index)}
+                  className={`relative flex min-h-11 items-center gap-2 border-b py-2 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9C7A5] ${index === activeMoment ? 'border-[#D9C7A5]/65 text-[#D9C7A5]' : 'border-[#E0D9C9]/15 text-[#E0D9C9]/75 hover:border-[#E0D9C9]/35 hover:text-[#E0D9C9]'}`}
+                >
+                  <span className="font-accent text-[9px] tracking-[.12em] opacity-65">0{index + 1}</span><span className="font-serif-display text-sm sm:text-base">{moment.title}</span>
+                </button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2 lg:border-l lg:border-[#E0D9C9]/15 lg:pl-6">
+              <span className="mr-2 font-accent text-[10px] tabular-nums tracking-[.12em] text-[#E0D9C9]/60">0{activeMoment + 1} <span className="px-1 text-[#E0D9C9]/35">/</span> 04</span>
               <button
                 type="button"
                 onClick={() => {
                   setCarouselDirection(-1);
-                  setActiveMoment((index) => (index - 1 + lifestyleMoments.length) % lifestyleMoments.length);
+                  selectMoment((activeMoment - 1 + lifestyleMoments.length) % lifestyleMoments.length, -1);
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9C7A5]/40 text-[#D9C7A5] transition-colors hover:bg-[#E0D9C9]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9C7A5]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9C7A5]/25 text-[#D9C7A5]/75 transition-colors hover:border-[#D9C7A5]/60 hover:text-[#D9C7A5] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9C7A5]"
                 aria-label="Previous community moment"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -471,9 +660,9 @@ export const HomepageIndex: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setCarouselDirection(1);
-                  setActiveMoment((index) => (index + 1) % lifestyleMoments.length);
+                  selectMoment((activeMoment + 1) % lifestyleMoments.length, 1);
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9C7A5]/40 text-[#D9C7A5] transition-colors hover:bg-[#E0D9C9]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9C7A5]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D9C7A5]/25 text-[#D9C7A5]/75 transition-colors hover:border-[#D9C7A5]/60 hover:text-[#D9C7A5] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D9C7A5]"
                 aria-label="Next community moment"
               >
                 <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -484,7 +673,7 @@ export const HomepageIndex: React.FC = () => {
       </div>
     </section>
 
-    <section id="home-design" className="paper-grain plaster-surface relative overflow-hidden bg-[#E0D9C9] text-[#242D36]" aria-labelledby="home-design-title">
+    <section id="home-design" className="paper-grain plaster-surface relative scroll-mt-20 overflow-hidden bg-[#E0D9C9] text-[#242D36]" aria-labelledby="home-design-title">
       <div className="pointer-events-none absolute -right-32 top-16 h-[32rem] w-[32rem] rounded-full border border-[#59212C]/10" aria-hidden="true">
         <div className="absolute inset-8 rounded-full border border-dashed border-[#59212C]/10" />
       </div>
@@ -521,14 +710,19 @@ export const HomepageIndex: React.FC = () => {
         >
           <div className="grid lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,.75fr)]">
             <div className="relative min-h-[340px] overflow-hidden bg-[#d9d1c1] sm:min-h-[500px] lg:min-h-[570px]">
-              <RoomVisualizer wall={selectedFinishes.Paint} floor={selectedFinishes.Flooring} />
+              <RoomVisualizer
+                wall={previewFinish?.finish === 'Paint' ? previewFinish.color : selectedFinishes.Paint}
+                floor={previewFinish?.finish === 'Flooring' ? previewFinish.color : selectedFinishes.Flooring}
+                autoRotate={roomAutoRotate && !reduceMotion}
+                onAutoRotateChange={setRoomAutoRotate}
+              />
             </div>
             <div className="flex flex-col border-t border-[#242D36]/10 bg-[#E8E1D3]/75 p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-9">
               <div className="flex items-center justify-between">
                 <span className="font-accent text-[9px] uppercase tracking-[0.2em] text-[#59212C]/75">Finish studio</span>
-                <span className="font-accent text-[9px] uppercase tracking-[0.16em] text-[#242D36]/45">01 — 02</span>
+                <span className="inline-flex items-center gap-1.5 font-accent text-[9px] uppercase tracking-[0.16em] text-[#242D36]/50"><span className="h-1.5 w-1.5 rounded-full bg-[#59212C]/75" /> Live</span>
               </div>
-              <div className="mt-7 grid grid-cols-2 gap-1 rounded-full border border-[#242D36]/15 bg-[#242D36]/[.035] p-1" role="tablist" aria-label="Choose a room finish">
+              <div className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-[#242D36]/12 bg-[#242D36]/[.03] p-1" role="tablist" aria-label="Choose a room finish">
                 {(['Paint', 'Flooring'] as const).map((finish) => (
                   <button
                     key={finish}
@@ -536,11 +730,35 @@ export const HomepageIndex: React.FC = () => {
                     role="tab"
                     aria-selected={activeFinish === finish}
                     onClick={() => setActiveFinish(finish)}
-                    className={`rounded-full px-3 py-3 font-accent text-[9px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] sm:text-[10px] ${activeFinish === finish ? 'bg-[#59212C] text-[#F0E8D8] shadow-sm' : 'text-[#242D36]/65 hover:bg-white/50'}`}
+                    className={`rounded-full px-3 py-2.5 font-accent text-[9px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] sm:text-[10px] ${activeFinish === finish ? 'bg-[#59212C] text-[#F0E8D8] shadow-sm' : 'text-[#242D36]/65 hover:bg-white/50'}`}
                   >
                     {finish === 'Paint' ? 'Wall paint' : 'Flooring'}
                   </button>
                 ))}
+              </div>
+              <div className="mt-6">
+                <p className="mb-1 font-accent text-[9px] uppercase tracking-[.16em] text-[#242D36]/60 sm:text-[10px]">Begin with a palette</p>
+                <div className="grid grid-cols-3 border-y border-[#242D36]/12" aria-label="Room mood presets">
+                  {roomMoods.map((mood) => {
+                    const selected = selectedFinishes.Paint === mood.wall && selectedFinishes.Flooring === mood.floor;
+                    return (
+                      <button
+                        key={mood.name}
+                        type="button"
+                        onClick={() => { setSelectedFinishes({ Paint: mood.wall, Flooring: mood.floor }); setPreviewFinish(null); }}
+                        aria-pressed={selected}
+                        className={`relative flex min-h-[54px] items-center justify-center gap-2 px-1.5 py-2 text-left transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'text-[#59212C]' : 'text-[#242D36]/70 hover:text-[#59212C]'}`}
+                      >
+                        {selected && <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#59212C]" aria-hidden="true" />}
+                        <span className="flex items-center gap-1" aria-hidden="true">
+                          <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: mood.wall }} />
+                          <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: mood.floor }} />
+                        </span>
+                        <span className="text-[10px] leading-tight">{mood.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -551,27 +769,30 @@ export const HomepageIndex: React.FC = () => {
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                   transition={{ duration: 0.22 }}
                 >
-                  <h3 className="mt-7 font-serif-display text-3xl leading-tight">{activeFinish === 'Paint' ? 'Find your wall colour.' : 'Choose your floor.'}</h3>
-                  <p className="mt-2 min-h-12 text-sm leading-relaxed text-[#242D36]/65">
-                    {activeFinish === 'Paint' ? 'A considered palette, from soft and sun-warmed to deep and leafy.' : 'Natural tones and grounded textures, made to sit easily with the room.'}
+                  <h3 className="mt-6 font-serif-display text-[1.7rem] leading-tight">{activeFinish === 'Paint' ? 'Choose a wall colour.' : 'Choose a floor.'}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#242D36]/65">
+                    {activeFinish === 'Paint' ? 'Warm chalks, quiet greens and softer shades.' : 'Oak tones, from pale and sunlit to deep and grounded.'}
                   </p>
-                  <div className="mt-6 grid grid-cols-2 gap-2.5" aria-label={`${activeFinish} options`}>
-                    {finishOptions[activeFinish].map((option, index) => {
+                  <div className="mt-4 grid grid-cols-2 gap-2" aria-label={`${activeFinish} options`}>
+                    {finishOptions[activeFinish].map((option) => {
                       const selected = selectedFinishes[activeFinish] === option.color;
                       return (
                         <button
                           key={option.name}
                           type="button"
                           onClick={() => setSelectedFinishes((current) => ({ ...current, [activeFinish]: option.color }))}
+                          onMouseEnter={() => setPreviewFinish({ finish: activeFinish, color: option.color })}
+                          onMouseLeave={() => setPreviewFinish(null)}
+                          onFocus={() => setPreviewFinish({ finish: activeFinish, color: option.color })}
+                          onBlur={() => setPreviewFinish(null)}
                           aria-pressed={selected}
-                          className={`group flex min-h-[62px] items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/75 bg-white/60' : 'border-[#242D36]/12 hover:border-[#59212C]/35 hover:bg-white/35'}`}
+                          className={`group flex min-h-[56px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/65 bg-white/55' : 'border-[#242D36]/10 hover:border-[#59212C]/30 hover:bg-white/35'}`}
                         >
                           <span className="relative h-8 w-8 shrink-0 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: option.color }}>
                             {selected && <span className="absolute inset-[3px] rounded-full border border-white/80" />}
                           </span>
                           <span>
                             <span className="block text-xs leading-tight text-[#242D36]">{option.name}</span>
-                            <span className="mt-1 block font-accent text-[8px] uppercase tracking-[.12em] text-[#242D36]/40">{String(index + 1).padStart(2, '0')} / finish</span>
                           </span>
                         </button>
                       );
@@ -579,23 +800,23 @@ export const HomepageIndex: React.FC = () => {
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <div className="mt-auto border-t border-[#242D36]/12 pt-5">
-                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">Your room, right now</p>
-                <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-auto border-t border-[#242D36]/12 pt-4">
+                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">In your room</p>
+                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                   {(['Paint', 'Flooring'] as const).map((finish) => {
                     const option = finishOptions[finish].find((item) => item.color === selectedFinishes[finish]);
-                    return <div key={finish} className="flex items-center gap-2 text-[11px] text-[#242D36]/70"><span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: selectedFinishes[finish] }} /><span className="truncate">{option?.name}</span></div>;
+                    return <div key={finish} className="flex items-center gap-2 text-xs text-[#242D36]/70"><span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: selectedFinishes[finish] }} /><span>{option?.name}</span></div>;
                   })}
                 </div>
               </div>
             </div>
           </div>
         </motion.div>
-        <p className="mt-4 text-xs text-[#242D36]/50">Drag to explore the room. Your furniture and layout stay in place while the finishes update live.</p>
+        <p className="mt-5 max-w-4xl text-sm leading-relaxed text-[#242D36]/65">Want to go further with wardrobes, kitchens or furniture? Our trusted architects and contractors can take it from there</p>
       </div>
     </section>
 
-    <section id="founders-note" className="relative overflow-hidden bg-[#633139] text-[#E0D9C9]" aria-labelledby="founders-note-title">
+    <section id="founders-note" className="relative overflow-hidden bg-[#59212C] text-[#E0D9C9]" aria-labelledby="founders-note-title">
       <div className="pointer-events-none absolute -right-28 top-24 h-80 w-80 rounded-full border border-[#E0D9C9]/15 sm:-right-12 sm:h-[30rem] sm:w-[30rem]" aria-hidden="true">
         <div className="absolute inset-8 rounded-full border border-dashed border-[#E0D9C9]/15" />
       </div>
