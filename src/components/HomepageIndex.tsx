@@ -46,9 +46,17 @@ const roomMoods = [
   { name: 'Clay evening', wall: '#C9A99A', floor: '#745841' },
 ];
 
-const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolean; onAutoRotateChange: (value: boolean) => void }> = ({ wall, floor, autoRotate, onAutoRotateChange }) => {
+const roomViews = {
+  room: { name: 'The room', number: '01', camera: [7.2, 5.4, 8.6] as [number, number, number], target: [0, 1.35, -0.25] as [number, number, number] },
+  garden: { name: 'The garden', number: '02', camera: [1.15, 4.25, 9.3] as [number, number, number], target: [0, 1.62, -1.75] as [number, number, number] },
+  lounge: { name: 'The lounge', number: '03', camera: [8.7, 4.15, 5.2] as [number, number, number], target: [-0.55, 1.05, -0.45] as [number, number, number] },
+};
+type RoomView = keyof typeof roomViews;
+
+const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolean; view: RoomView; onAutoRotateChange: (value: boolean) => void; onViewChange: (value: RoomView) => void }> = ({ wall, floor, autoRotate, view, onAutoRotateChange, onViewChange }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const invalidateRef = useRef<(() => void) | null>(null);
   const materialsRef = useRef<Record<'wall' | 'floor', THREE.Material[]>>({ wall: [], floor: [] });
 
@@ -65,7 +73,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -74,6 +82,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
     camera.position.set(7.2, 5.4, 8.6);
     camera.lookAt(0, 1.35, -0.25);
+    cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -89,9 +98,9 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     controls.saveState();
     controlsRef.current = controls;
 
-    scene.add(new THREE.HemisphereLight('#fffaf0', '#544f45', 1.2));
-    scene.add(new THREE.AmbientLight('#f4eee2', 0.34));
-    const sun = new THREE.DirectionalLight('#fff2dc', 2.15);
+    scene.add(new THREE.HemisphereLight('#fffaf0', '#6c6253', 1.75));
+    scene.add(new THREE.AmbientLight('#f4eee2', 0.62));
+    const sun = new THREE.DirectionalLight('#fff2dc', 2.8);
     sun.position.set(-4.5, 7.5, 4.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -101,7 +110,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     sun.shadow.camera.bottom = -4;
     sun.shadow.bias = -0.00018;
     scene.add(sun);
-    const fill = new THREE.DirectionalLight('#e7ebdf', 0.62);
+    const fill = new THREE.DirectionalLight('#e7ebdf', 0.95);
     fill.position.set(4.5, 3.5, -3.5);
     scene.add(fill);
 
@@ -157,7 +166,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     const oakTexture = surfaceTexture('oak');
     const linenTexture = surfaceTexture('linen');
     const makeMaterial = (color: string, roughness = 0.82, metalness = 0, map?: THREE.Texture, bumpMap?: THREE.Texture) =>
-      new THREE.MeshStandardMaterial({ color, roughness, metalness, map, bumpMap, bumpScale: bumpMap ? 0.018 : 0 });
+      new THREE.MeshPhysicalMaterial({ color, roughness, metalness, map, bumpMap, bumpScale: bumpMap ? 0.018 : 0, clearcoat: roughness < 0.7 ? 0.12 : 0.025, clearcoatRoughness: 0.7 });
     const plasterMaterial = makeMaterial('#DCD4C4', 0.94, 0, plasterTexture, plasterTexture);
     const oakMaterial = makeMaterial('#A9805D', 0.72, 0, oakTexture, oakTexture);
     const linenMaterial = makeMaterial('#9d8b73', 0.98, 0, linenTexture, linenTexture);
@@ -221,20 +230,20 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
         limb.rotation.z = Math.cos(direction) * -0.52;
         limb.rotation.x = Math.sin(direction) * 0.42;
       }
-      for (let leaf = 0; leaf < 13; leaf++) {
+      for (let leaf = 0; leaf < 20; leaf++) {
         const angle = leaf * 2.399;
-        const ring = 0.32 + (leaf % 4) * 0.16;
-        const crown = mesh(new THREE.IcosahedronGeometry((0.3 + (leaf % 3) * 0.035) * scale, 1),
+        const ring = 0.28 + (leaf % 5) * 0.14;
+        const crown = mesh(new THREE.SphereGeometry((0.3 + (leaf % 3) * 0.035) * scale, 18, 12),
           [foliageA, foliageB, foliageC][leaf % 3],
           [x + Math.cos(angle) * ring * scale, (2.32 + (leaf % 4) * 0.15) * scale, z + Math.sin(angle) * ring * scale]);
-        crown.scale.set(1.12, 0.9, 0.98);
+        crown.scale.set(1.18, 0.88, 1.06);
       }
     };
     makeCourtyardTree(-2.85, -6.05, 0.9);
     makeCourtyardTree(2.9, -6.45, 1.02);
     for (let i = 0; i < 9; i++) {
       const x = -3.0 + i * 0.74;
-      const shrub = mesh(new THREE.IcosahedronGeometry(0.32 + (i % 3) * 0.045, 1), i % 2 ? foliageA : foliageC,
+      const shrub = mesh(new THREE.SphereGeometry(0.32 + (i % 3) * 0.045, 16, 12), i % 2 ? foliageA : foliageC,
         [x, 0.25, -5.55 - (i % 2) * 0.24]);
       shrub.scale.set(1.25, 0.8, 0.78);
     }
@@ -246,7 +255,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
         const stem = mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.72 + (leaf % 3) * 0.08, 7), bark,
           [x + Math.cos(angle) * 0.16, 0.82, -4.95 + Math.sin(angle) * 0.14]);
         stem.rotation.z = Math.cos(angle) * 0.22;
-        const leafMesh = mesh(new THREE.IcosahedronGeometry(0.19, 1), leaf % 2 ? foliageA : foliageB,
+        const leafMesh = mesh(new THREE.SphereGeometry(0.19, 16, 12), leaf % 2 ? foliageA : foliageB,
           [x + Math.cos(angle) * 0.32, 1.08 + (leaf % 3) * 0.1, -4.95 + Math.sin(angle) * 0.28]);
         leafMesh.scale.set(0.62, 1.45, 0.42);
       }
@@ -257,6 +266,21 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     box([0.075, 2.72, 0.13], [-2.4, 2.04, -2.9], windowFrame, undefined, 0);
     box([0.075, 2.72, 0.13], [2.0, 2.04, -2.9], windowFrame, undefined, 0);
     box([0.055, 2.58, 0.14], [0.05, 2.04, -2.88], '#625C50', undefined, 0);
+    const glassMaterial = new THREE.MeshPhysicalMaterial({ color: '#E6ECE2', transparent: true, opacity: 0.11, roughness: 0.18, metalness: 0.08, side: THREE.DoubleSide, depthWrite: false });
+    for (const x of [-1.65, -0.78, 0.83, 1.59]) {
+      const pane = mesh(new THREE.PlaneGeometry(0.8, 2.5), glassMaterial, [x, 2.04, -2.955]);
+      pane.castShadow = false;
+    }
+    const curtain = makeMaterial('#E7DFD1', 0.96, 0, linenTexture, linenTexture);
+    // Quietly pleated linen panels soften the window without blocking the garden view.
+    for (const side of [-1, 1]) {
+      for (let fold = 0; fold < 9; fold++) {
+        const x = side < 0 ? -2.36 + fold * 0.055 : 2.02 + fold * 0.055;
+        const panel = box([0.075, 2.63, 0.045], [x, 2.04, -2.69 + (fold % 2) * 0.035], curtain, undefined, 0.018);
+        panel.castShadow = false;
+      }
+    }
+    box([4.58, 0.045, 0.055], [0.05, 3.47, -2.67], '#806E56', undefined, 0.02);
 
     // Long seams and alternating grain values make the selected floor finish read clearly.
     const plankMaterial = oakMaterial;
@@ -266,6 +290,10 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     }
     const floorSeams = new THREE.MeshStandardMaterial({ color: '#473B30', roughness: 1, transparent: true, opacity: 0.24 });
     for (let i = 0; i < 11; i++) mesh(new THREE.BoxGeometry(7.08, 0.003, 0.012), floorSeams, [0, 0.012, -2.465 + i * 0.51]);
+    for (let row = 0; row < 12; row++) {
+      const joints = row % 2 === 0 ? [-2.38, 0.16] : [-1.14, 1.42];
+      joints.forEach((x) => mesh(new THREE.BoxGeometry(0.012, 0.003, 0.49), floorSeams, [x, 0.013, -2.72 + row * 0.51]));
+    }
     const rugMaterial = makeMaterial('#C7B99F', 1, 0, linenTexture, linenTexture);
     box([5.1, 0.04, 2.55], [0.1, 0.035, 0.1], rugMaterial, undefined, 0.06);
     const rugLine = new THREE.MeshStandardMaterial({ color: '#d5c8ae', roughness: 1, transparent: true, opacity: 0.12 });
@@ -274,14 +302,31 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
       line.castShadow = false;
     }
 
-    // Sofa with separate cushions, arms and accent pillows.
-    box([2.72, 0.4, 0.96], [-0.28, 0.39, -0.48], '#725c48', undefined, 0.12);
-    box([2.68, 0.72, 0.28], [-0.28, 0.89, -0.86], linenMaterial, undefined, 0.12);
-    box([0.34, 0.73, 0.96], [-1.47, 0.72, -0.45], linenMaterial, undefined, 0.12);
-    box([0.34, 0.73, 0.96], [0.91, 0.72, -0.45], linenMaterial, undefined, 0.12);
-    for (const x of [-1.02, -0.28, 0.46]) box([0.7, 0.18, 0.72], [x, 0.65, -0.29], '#b6a58b', undefined, 0.07);
-    box([0.5, 0.44, 0.17], [-0.95, 1.02, -0.67], '#78816e', undefined, 0.12).rotation.z = -0.14;
-    box([0.5, 0.44, 0.17], [0.4, 1.02, -0.67], '#9c6651', undefined, 0.12).rotation.z = 0.14;
+    // Tailored sofa: floating timber base, soft seat modules and individual back cushions.
+    const sofaBase = makeMaterial('#735D47', 0.72, 0, oakTexture, oakTexture);
+    const sofaFabric = makeMaterial('#D6CCBB', 0.98, 0, linenTexture, linenTexture);
+    const sofaSeam = makeMaterial('#B8AA96', 0.98);
+    box([2.74, 0.25, 0.98], [-0.28, 0.31, -0.48], sofaBase, undefined, 0.12);
+    box([2.68, 0.66, 0.25], [-0.28, 0.83, -0.88], sofaFabric, undefined, 0.12);
+    box([0.34, 0.65, 0.96], [-1.47, 0.68, -0.45], sofaFabric, undefined, 0.12);
+    box([0.34, 0.65, 0.96], [0.91, 0.68, -0.45], sofaFabric, undefined, 0.12);
+    for (const x of [-1.02, -0.28, 0.46]) {
+      box([0.7, 0.2, 0.72], [x, 0.59, -0.29], sofaFabric, undefined, 0.085);
+      const frontSeam = mesh(new THREE.TorusGeometry(0.05, 0.006, 6, 20, Math.PI), sofaSeam, [x, 0.69, 0.075], undefined, [0, Math.PI, 0]);
+      frontSeam.scale.set(4.8, 0.7, 1);
+      frontSeam.castShadow = false;
+    }
+    for (const x of [-1.04, -0.28, 0.48]) {
+      box([0.72, 0.55, 0.2], [x, 0.94, -0.75], sofaFabric, undefined, 0.095);
+      box([0.58, 0.018, 0.012], [x, 1.03, -0.635], sofaSeam, undefined, 0.008).castShadow = false;
+    }
+    for (const x of [-1.3, 0.74]) for (const z of [-0.12, -0.82]) cylinder(0.035, 0.045, 0.25, [x, 0.14, z], '#4A4035');
+    const olivePillow = box([0.5, 0.43, 0.17], [-0.97, 1.06, -0.65], '#78816e', undefined, 0.13);
+    olivePillow.rotation.z = -0.14;
+    const burgundyPillow = box([0.5, 0.43, 0.17], [0.42, 1.06, -0.65], '#713644', undefined, 0.13);
+    burgundyPillow.rotation.z = 0.14;
+    const sofaThrow = box([0.42, 0.07, 0.68], [0.68, 1.08, -0.53], makeMaterial('#B7AA96', 1, 0, linenTexture, linenTexture), undefined, 0.045);
+    sofaThrow.rotation.z = -0.18;
 
     // Side table, coffee table, ceramic vase, and soft accent objects.
     box([1.56, 0.13, 0.84], [0.05, 0.53, 1.12], '#806044', undefined, 0.08);
@@ -314,6 +359,14 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     // A framed art piece, console, and a visible finish detail.
     box([0.86, 1.14, 0.07], [2.7, 2.3, -2.9], '#80684f');
     box([0.72, 1.0, 0.035], [2.7, 2.3, -2.85], '#d9cdb8');
+    const artEarth = makeMaterial('#9B6B56', 0.92);
+    const artOlive = makeMaterial('#78816E', 0.94);
+    const artCircle = mesh(new THREE.CircleGeometry(0.19, 40), artEarth, [2.62, 2.35, -2.824]);
+    artCircle.castShadow = false;
+    const artLeaf = mesh(new THREE.SphereGeometry(0.14, 24, 16), artOlive, [2.79, 2.48, -2.816]);
+    artLeaf.scale.set(0.52, 1.75, 0.16);
+    artLeaf.rotation.z = -0.52;
+    artLeaf.castShadow = false;
     box([1.12, 0.62, 0.36], [2.68, 0.39, -2.57], '#80664d', undefined, 0.035);
     box([0.16, 0.24, 0.05], [3.2, 1.12, -2.86], '#c4b89f');
     box([0.05, 0.12, 0.025], [3.2, 1.12, -2.82], '#a99572');
@@ -353,6 +406,7 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
       visibilityObserver.disconnect();
       controls.dispose();
       controlsRef.current = null;
+      cameraRef.current = null;
       invalidateRef.current = null;
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
@@ -366,6 +420,30 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
       renderer.dispose();
     };
   }, []);
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    const camera = cameraRef.current;
+    if (!controls || !camera) return;
+    const destination = roomViews[view];
+    const fromPosition = camera.position.clone();
+    const fromTarget = controls.target.clone();
+    const toPosition = new THREE.Vector3(...destination.camera);
+    const toTarget = new THREE.Vector3(...destination.target);
+    const startTime = performance.now();
+    let animationFrame = 0;
+    const moveCamera = (now: number) => {
+      const progress = Math.min((now - startTime) / 760, 1);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      camera.position.copy(fromPosition).lerp(toPosition, eased);
+      controls.target.copy(fromTarget).lerp(toTarget, eased);
+      controls.update();
+      invalidateRef.current?.();
+      if (progress < 1) animationFrame = requestAnimationFrame(moveCamera);
+    };
+    animationFrame = requestAnimationFrame(moveCamera);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [view]);
 
   useEffect(() => {
     if (controlsRef.current) controlsRef.current.autoRotate = autoRotate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -404,13 +482,13 @@ const RoomVisualizer: React.FC<{ wall: string; floor: string; autoRotate: boolea
     <div className="absolute inset-0">
       <canvas ref={canvasRef} className="h-full w-full touch-none cursor-grab active:cursor-grabbing" aria-label="Interactive 3D room. Drag to explore, then customize wall paint and flooring." />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#322d25]/15 to-transparent" />
-      <div className="absolute left-5 top-5 font-accent text-[9px] uppercase tracking-[.2em] text-[#59212C]">Live room · 3D</div>
-      <span className="absolute bottom-4 left-5 font-accent text-[8px] uppercase tracking-[.16em] text-[#59212C]/75">Drag to look around · scroll to zoom</span>
+      <div className="absolute left-5 top-5 flex items-center gap-2 font-accent text-[9px] uppercase tracking-[.2em] text-[#59212C]"><span className="h-1.5 w-1.5 rounded-full bg-[#75856D] shadow-[0_0_0_3px_rgba(117,133,109,.14)]" /> Make / room study</div>
+      <span className="absolute bottom-4 left-5 font-accent text-[8px] uppercase tracking-[.16em] text-[#59212C]/75">Drag to explore · scroll to zoom</span>
       <button type="button" onClick={() => onAutoRotateChange(!autoRotate)} className="absolute right-[4.35rem] top-5 flex min-h-10 items-center gap-2 text-[#59212C] transition hover:text-[#7C3945] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#ded5c5]" aria-label={autoRotate ? 'Pause the slow room view' : 'Start the slow room view'} title={autoRotate ? 'Pause room motion' : 'Start room motion'}>
         {autoRotate ? <Pause className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" /> : <Play className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />}
         <span className="font-accent text-[8px] uppercase tracking-[.13em]">{autoRotate ? 'Pause view' : 'Slow view'}</span>
       </button>
-      <button type="button" onClick={() => controlsRef.current?.reset()} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center text-[#59212C] transition hover:text-[#7C3945] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#ded5c5]" aria-label="Reset room view" title="Reset room view"><RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /></button>
+      <button type="button" onClick={() => { onViewChange('room'); controlsRef.current?.reset(); }} className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center text-[#59212C] transition hover:text-[#7C3945] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#ded5c5]" aria-label="Reset room view" title="Reset room view"><RotateCcw className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /></button>
     </div>
   );
 };
@@ -486,6 +564,7 @@ export const HomepageIndex: React.FC = () => {
   const [pauseWeekendAutoplay, setPauseWeekendAutoplay] = useState(false);
   const [activeFinish, setActiveFinish] = useState<'Paint' | 'Flooring'>('Paint');
   const [roomAutoRotate, setRoomAutoRotate] = useState(true);
+  const [roomView, setRoomView] = useState<RoomView>('room');
   const [previewFinish, setPreviewFinish] = useState<{ finish: 'Paint' | 'Flooring'; color: string } | null>(null);
   const [selectedFinishes, setSelectedFinishes] = useState<Record<'Paint' | 'Flooring', string>>({
     Paint: '#DCD4C4',
@@ -714,7 +793,9 @@ export const HomepageIndex: React.FC = () => {
                 wall={previewFinish?.finish === 'Paint' ? previewFinish.color : selectedFinishes.Paint}
                 floor={previewFinish?.finish === 'Flooring' ? previewFinish.color : selectedFinishes.Flooring}
                 autoRotate={roomAutoRotate && !reduceMotion}
+                view={roomView}
                 onAutoRotateChange={setRoomAutoRotate}
+                onViewChange={setRoomView}
               />
             </div>
             <div className="flex flex-col border-t border-[#242D36]/10 bg-[#E8E1D3]/75 p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-9">
@@ -722,7 +803,7 @@ export const HomepageIndex: React.FC = () => {
                 <span className="font-accent text-[9px] uppercase tracking-[0.2em] text-[#59212C]/75">Finish studio</span>
                 <span className="inline-flex items-center gap-1.5 font-accent text-[9px] uppercase tracking-[0.16em] text-[#242D36]/50"><span className="h-1.5 w-1.5 rounded-full bg-[#59212C]/75" /> Live</span>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-[#242D36]/12 bg-[#242D36]/[.03] p-1" role="tablist" aria-label="Choose a room finish">
+              <div className="mt-6 grid grid-cols-2 border-b border-[#242D36]/15" role="tablist" aria-label="Choose a room finish">
                 {(['Paint', 'Flooring'] as const).map((finish) => (
                   <button
                     key={finish}
@@ -730,9 +811,11 @@ export const HomepageIndex: React.FC = () => {
                     role="tab"
                     aria-selected={activeFinish === finish}
                     onClick={() => setActiveFinish(finish)}
-                    className={`rounded-full px-3 py-2.5 font-accent text-[9px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] sm:text-[10px] ${activeFinish === finish ? 'bg-[#59212C] text-[#F0E8D8] shadow-sm' : 'text-[#242D36]/65 hover:bg-white/50'}`}
+                    className={`relative flex items-center justify-center gap-2 px-3 py-3 font-accent text-[9px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] sm:text-[10px] ${activeFinish === finish ? 'text-[#59212C]' : 'text-[#242D36]/55 hover:text-[#59212C]'}`}
                   >
+                    <span className="text-[8px] opacity-55">0{finish === 'Paint' ? '1' : '2'}</span>
                     {finish === 'Paint' ? 'Wall paint' : 'Flooring'}
+                    {activeFinish === finish && <span className="absolute inset-x-0 -bottom-px h-[2px] bg-[#59212C]" aria-hidden="true" />}
                   </button>
                 ))}
               </div>
@@ -786,13 +869,22 @@ export const HomepageIndex: React.FC = () => {
                           onFocus={() => setPreviewFinish({ finish: activeFinish, color: option.color })}
                           onBlur={() => setPreviewFinish(null)}
                           aria-pressed={selected}
-                          className={`group flex min-h-[56px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/65 bg-white/55' : 'border-[#242D36]/10 hover:border-[#59212C]/30 hover:bg-white/35'}`}
+                          className={`group flex min-h-[62px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/65 bg-white/55' : 'border-[#242D36]/10 hover:border-[#59212C]/30 hover:bg-white/35'}`}
                         >
-                          <span className="relative h-8 w-8 shrink-0 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: option.color }}>
-                            {selected && <span className="absolute inset-[3px] rounded-full border border-white/80" />}
+                          <span
+                            className="relative h-9 w-11 shrink-0 overflow-hidden rounded-md border border-black/10 shadow-inner"
+                            style={{
+                              backgroundColor: option.color,
+                              backgroundImage: activeFinish === 'Flooring'
+                                ? 'repeating-linear-gradient(0deg, transparent 0 4px, rgba(62,42,25,.16) 5px, transparent 6px), linear-gradient(125deg, rgba(255,255,255,.18), transparent 62%)'
+                                : 'repeating-linear-gradient(165deg, rgba(255,255,255,.12) 0 1px, transparent 1px 5px), linear-gradient(120deg, rgba(255,255,255,.15), transparent 65%)',
+                            }}
+                          >
+                            {selected && <span className="absolute inset-[3px] rounded-[3px] border border-white/85" />}
                           </span>
                           <span>
                             <span className="block text-xs leading-tight text-[#242D36]">{option.name}</span>
+                            <span className="mt-1 block font-accent text-[7px] uppercase tracking-[.14em] text-[#242D36]/45">{option.color}</span>
                           </span>
                         </button>
                       );
@@ -800,8 +892,28 @@ export const HomepageIndex: React.FC = () => {
                   </div>
                 </motion.div>
               </AnimatePresence>
-              <div className="mt-auto border-t border-[#242D36]/12 pt-4">
-                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">In your room</p>
+              <div className="mt-6 border-t border-[#242D36]/12 pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/50">Explore the room</p>
+                  <span className="font-accent text-[8px] tabular-nums tracking-[.14em] text-[#59212C]/65">{roomViews[roomView].number} / 03</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1" role="group" aria-label="Room camera views">
+                  {(Object.entries(roomViews) as [RoomView, typeof roomViews[RoomView]][]).map(([key, preset]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => { setRoomView(key); setRoomAutoRotate(false); }}
+                      aria-pressed={roomView === key}
+                      className={`border-b px-1 pb-2 pt-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${roomView === key ? 'border-[#59212C] text-[#59212C]' : 'border-[#242D36]/12 text-[#242D36]/55 hover:border-[#59212C]/40 hover:text-[#59212C]'}`}
+                    >
+                      <span className="block font-accent text-[7px] tracking-[.12em] opacity-60">{preset.number}</span>
+                      <span className="mt-1 block text-[10px] leading-tight">{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-5 border-t border-[#242D36]/12 pt-4">
+                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">Your room, right now</p>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                   {(['Paint', 'Flooring'] as const).map((finish) => {
                     const option = finishOptions[finish].find((item) => item.color === selectedFinishes[finish]);
