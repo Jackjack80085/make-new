@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -799,19 +799,20 @@ export const HomepageIndex: React.FC = () => {
               />
             </div>
             <div className="flex flex-col border-t border-[#242D36]/10 bg-[#E8E1D3]/75 p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-9">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-[#242D36]/12 pb-4">
                 <span className="font-accent text-[9px] uppercase tracking-[0.2em] text-[#59212C]/75">Finish studio</span>
-                <span className="inline-flex items-center gap-1.5 font-accent text-[9px] uppercase tracking-[0.16em] text-[#242D36]/50"><span className="h-1.5 w-1.5 rounded-full bg-[#59212C]/75" /> Live</span>
+                <span className="inline-flex items-center gap-2 font-accent text-[8px] uppercase tracking-[0.16em] text-[#242D36]/55"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#75856D]/50 motion-reduce:animate-none" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#75856D]" /></span>Live preview</span>
               </div>
-              <div className="mt-6 grid grid-cols-2 border-b border-[#242D36]/15" role="tablist" aria-label="Choose a room finish">
+              <div className="mt-3 grid grid-cols-2 border-b border-[#242D36]/15" role="tablist" aria-label="Choose a room finish">
                 {(['Paint', 'Flooring'] as const).map((finish) => (
                   <button
                     key={finish}
                     type="button"
                     role="tab"
+                    id={`finish-tab-${finish.toLowerCase()}`}
                     aria-selected={activeFinish === finish}
                     onClick={() => setActiveFinish(finish)}
-                    className={`relative flex items-center justify-center gap-2 px-3 py-3 font-accent text-[9px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] sm:text-[10px] ${activeFinish === finish ? 'text-[#59212C]' : 'text-[#242D36]/55 hover:text-[#59212C]'}`}
+                    className={`relative flex min-h-12 items-center justify-center gap-2 px-3 py-3 font-accent text-[10px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#59212C] sm:text-[11px] ${activeFinish === finish ? 'text-[#59212C]' : 'text-[#242D36]/55 hover:text-[#59212C]'}`}
                   >
                     <span className="text-[8px] opacity-55">0{finish === 'Paint' ? '1' : '2'}</span>
                     {finish === 'Paint' ? 'Wall paint' : 'Flooring'}
@@ -820,8 +821,8 @@ export const HomepageIndex: React.FC = () => {
                 ))}
               </div>
               <div className="mt-6">
-                <p className="mb-1 font-accent text-[9px] uppercase tracking-[.16em] text-[#242D36]/60 sm:text-[10px]">Begin with a palette</p>
-                <div className="grid grid-cols-3 border-y border-[#242D36]/12" aria-label="Room mood presets">
+                <p className="mb-2 font-accent text-[9px] uppercase tracking-[.16em] text-[#242D36]/60 sm:text-[10px]">Choose a starting palette</p>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Room mood presets">
                   {roomMoods.map((mood) => {
                     const selected = selectedFinishes.Paint === mood.wall && selectedFinishes.Flooring === mood.floor;
                     return (
@@ -830,9 +831,8 @@ export const HomepageIndex: React.FC = () => {
                         type="button"
                         onClick={() => { setSelectedFinishes({ Paint: mood.wall, Flooring: mood.floor }); setPreviewFinish(null); }}
                         aria-pressed={selected}
-                        className={`relative flex min-h-[54px] items-center justify-center gap-2 px-1.5 py-2 text-left transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'text-[#59212C]' : 'text-[#242D36]/70 hover:text-[#59212C]'}`}
+                        className={`relative flex min-h-[62px] items-center justify-center gap-2 rounded-md border px-1.5 py-2 text-left transition-all duration-200 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/45 bg-white/50 text-[#59212C]' : 'border-[#242D36]/10 text-[#242D36]/65 hover:border-[#59212C]/25 hover:bg-white/30 hover:text-[#59212C]'}`}
                       >
-                        {selected && <span className="absolute inset-x-2 bottom-0 h-[2px] bg-[#59212C]" aria-hidden="true" />}
                         <span className="flex items-center gap-1" aria-hidden="true">
                           <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: mood.wall }} />
                           <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: mood.floor }} />
@@ -847,6 +847,8 @@ export const HomepageIndex: React.FC = () => {
                 <motion.div
                   key={activeFinish}
                   role="tabpanel"
+                  id={`finish-panel-${activeFinish.toLowerCase()}`}
+                  aria-labelledby={`finish-tab-${activeFinish.toLowerCase()}`}
                   initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
@@ -869,7 +871,7 @@ export const HomepageIndex: React.FC = () => {
                           onFocus={() => setPreviewFinish({ finish: activeFinish, color: option.color })}
                           onBlur={() => setPreviewFinish(null)}
                           aria-pressed={selected}
-                          className={`group flex min-h-[62px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${selected ? 'border-[#59212C]/65 bg-white/55' : 'border-[#242D36]/10 hover:border-[#59212C]/30 hover:bg-white/35'}`}
+                          className={`group flex min-h-[68px] items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] active:scale-[.985] ${selected ? 'border-[#59212C]/60 bg-white/55 shadow-[0_5px_18px_rgba(89,33,44,.06)]' : 'border-[#242D36]/10 hover:border-[#59212C]/30 hover:bg-white/40'}`}
                         >
                           <span
                             className="relative h-9 w-11 shrink-0 overflow-hidden rounded-md border border-black/10 shadow-inner"
@@ -880,7 +882,7 @@ export const HomepageIndex: React.FC = () => {
                                 : 'repeating-linear-gradient(165deg, rgba(255,255,255,.12) 0 1px, transparent 1px 5px), linear-gradient(120deg, rgba(255,255,255,.15), transparent 65%)',
                             }}
                           >
-                            {selected && <span className="absolute inset-[3px] rounded-[3px] border border-white/85" />}
+                            {selected && <><span className="absolute inset-[3px] rounded-[3px] border border-white/85" /><span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#59212C] text-[#F0E8D8] shadow-sm"><Check className="h-2.5 w-2.5" strokeWidth={2.2} aria-hidden="true" /></span></>}
                           </span>
                           <span>
                             <span className="block text-xs leading-tight text-[#242D36]">{option.name}</span>
@@ -904,7 +906,7 @@ export const HomepageIndex: React.FC = () => {
                       type="button"
                       onClick={() => { setRoomView(key); setRoomAutoRotate(false); }}
                       aria-pressed={roomView === key}
-                      className={`border-b px-1 pb-2 pt-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C] ${roomView === key ? 'border-[#59212C] text-[#59212C]' : 'border-[#242D36]/12 text-[#242D36]/55 hover:border-[#59212C]/40 hover:text-[#59212C]'}`}
+                      className={`border-b-2 px-2 pb-2.5 pt-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#59212C] ${roomView === key ? 'border-[#59212C] text-[#59212C]' : 'border-[#242D36]/12 text-[#242D36]/55 hover:border-[#59212C]/40 hover:text-[#59212C]'}`}
                     >
                       <span className="block font-accent text-[7px] tracking-[.12em] opacity-60">{preset.number}</span>
                       <span className="mt-1 block text-[10px] leading-tight">{preset.name}</span>
@@ -913,11 +915,14 @@ export const HomepageIndex: React.FC = () => {
                 </div>
               </div>
               <div className="mt-5 border-t border-[#242D36]/12 pt-4">
-                <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">Your room, right now</p>
-                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="font-accent text-[8px] uppercase tracking-[.18em] text-[#242D36]/45">Your room, right now</p>
+                  <button type="button" onClick={() => { setSelectedFinishes({ Paint: '#DCD4C4', Flooring: '#A9805D' }); setPreviewFinish(null); }} className="font-accent text-[8px] uppercase tracking-[.14em] text-[#59212C]/70 underline decoration-[#59212C]/25 underline-offset-4 transition hover:text-[#59212C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#59212C]">Reset finishes</button>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3">
                   {(['Paint', 'Flooring'] as const).map((finish) => {
                     const option = finishOptions[finish].find((item) => item.color === selectedFinishes[finish]);
-                    return <div key={finish} className="flex items-center gap-2 text-xs text-[#242D36]/70"><span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: selectedFinishes[finish] }} /><span>{option?.name}</span></div>;
+                    return <div key={finish} className="min-w-0"><span className="block font-accent text-[7px] uppercase tracking-[.12em] text-[#242D36]/45">{finish === 'Paint' ? 'Wall paint' : 'Flooring'}</span><div className="mt-1.5 flex items-center gap-2 text-xs text-[#242D36]/75"><span className="h-3 w-3 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: selectedFinishes[finish] }} /><span className="truncate">{option?.name}</span></div></div>;
                   })}
                 </div>
               </div>
